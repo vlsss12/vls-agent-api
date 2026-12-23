@@ -14,7 +14,7 @@ export function createAllowanceCheck({read,now=Date.now,ttlMs=20000,pause,onFail
     if(inFlight)return inFlight;
     inFlight=(async()=>{
       const credit=await retryRead(read,pause,onFailure);
-      const available=!!credit&&['available','low'].includes(credit.status)&&credit.exhausted===false;
+      const available=!!credit&&credit.status==='available'&&credit.exhausted===false;
       if(available)validUntil=now()+ttlMs;
       return available;
     })();

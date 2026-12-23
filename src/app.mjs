@@ -1,3 +1,4 @@
+import {enabled,authorized,checkMerchant,paymentPost,start,finish,confirmed,registerDashboard} from './merchant.mjs'
 import { catalog, intelligence, Invalid } from "./intel.mjs";
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
@@ -52,7 +53,7 @@ export function createApp(env = {}, { facilitator, guard } = {}) {
       c.header("Access-Control-Allow-Origin", "*");
     if (
       env.LIMIT &&
-      (PATHS.includes(c.req.path) || c.req.path === "/metrics")
+      (PATHS.includes(c.req.path) || c.req.path === "/metrics" || c.req.path==="/owner/credits")
     ) {
       const { success } = await env.LIMIT.limit({
         key: c.req.header("CF-Connecting-IP") || "unknown",
@@ -75,6 +76,7 @@ export function createApp(env = {}, { facilitator, guard } = {}) {
       );
     }
   });
+  registerDashboard(app,env)
   const metrics = () =>
     env.PAYMENT_GUARD.get(env.PAYMENT_GUARD.idFromName("errors-v1"));
   app.get("/metrics", async (c) =>
@@ -101,11 +103,12 @@ export function createApp(env = {}, { facilitator, guard } = {}) {
     c.json({
       status: "ok",
       service: "vls-agent-quality-api",
-      version: "0.2.0",
+      version: "0.3.0",
       network: NETWORK,
       payments: {
         configured: available,
-        acceptingPayments: available && config.enabled,
+        acceptingPayments: available && config.enabled && (!enabled(env)||authorized(env)),
+ merchantEnabled:enabled(env),
         discoveryEnabled: discoverable,
         settledCallVerified: env.PAID_CALL_VERIFIED === "true",
         state: !available
@@ -113,7 +116,7 @@ export function createApp(env = {}, { facilitator, guard } = {}) {
           : !config.enabled
             ? "discovery only: no payments accepted"
             : "enabled; a paid end-to-end test is still required unless marked verified",
-        facilitator:
+        facilitator:enabled(env)?"PayAI merchant mode subject to live credit and budget checks":
           "PayAI public free allowance only; no credit purchase or automatic top-up",
       },
     }),
@@ -184,7 +187,9 @@ export function createApp(env = {}, { facilitator, guard } = {}) {
         );
       }
       try {
-        if (!(await pay.checkFreeAllowance()))
+        if(enabled(env)){
+          try{await checkMerchant(env)}catch{return error(c,503,'MERCHANT_LOCKED','Merchant processing paused. No settlement attempted.')}
+        }else if (!(await pay.checkFreeAllowance()))
           return error(
             c,
             503,
@@ -238,7 +243,7 @@ export function createApp(env = {}, { facilitator, guard } = {}) {
       let verified;
       const verify = async () => {
         try {
-          verified = await pay.verify(proof);
+          verified = enabled(env)?await paymentPost(env,'verify',proof,pay.terms):await pay.verify(proof);
         } catch {
           return error(
             c,
@@ -315,28 +320,26 @@ export function createApp(env = {}, { facilitator, guard } = {}) {
           "Payment guard unavailable. No settlement attempted.",
         );
       }
-      let settlement;
-      try {
-        settlement = await pay.settle(proof);
-      } catch {
-        return error(
-          c,
-          502,
-          "SETTLEMENT_UNKNOWN",
-          "Settlement outcome is unknown; inspect your wallet before retrying. No report is released.",
-        );
+      let attempt
+      try{
+        if(env.PAYMENT_GUARD)attempt=await start(env,proof,c.get('requestId'))
+        else if(enabled(env))throw Error()
+      }catch{return error(c,503,'SETTLEMENT_PAUSED','Credit, budget or unresolved operation prevents settlement. No new payment submitted.')}
+      let settlement
+      try{
+        settlement=enabled(env)?await paymentPost(env,'settle',proof,pay.terms):await pay.settle(proof)
+ if(settlement?.payer&&settlement.payer.toLowerCase()!==proof.payload.permit2Authorization.from.toLowerCase())throw Error('PAYER')
+      }catch{
+        console.warn('settlement:reconcile '+c.get('requestId'))
+        return error(c,502,'SETTLEMENT_UNKNOWN','Do not retry. Reconcile this request ID with the merchant and your wallet.')
       }
-      if (
-        settlement.success !== true ||
-        settlement.network !== NETWORK ||
-        !/^0x[0-9a-fA-F]{64}$/.test(settlement.transaction ?? "")
-      )
-        return error(
-          c,
-          502,
-          "SETTLEMENT_NOT_CONFIRMED",
-          "No confirmed settlement response. Inspect your wallet before retrying. No report is released.",
-        );
+      if(attempt){
+        try{
+          const recorded=await finish(env,attempt,settlement)
+          if(!recorded.ok||recorded.blocked)console.warn('settlement:reconcile '+attempt.id)
+        }catch{console.warn('settlement:reconcile '+attempt.id)}
+      }
+      if(!confirmed(settlement))return error(c,502,'SETTLEMENT_NOT_CONFIRMED','Do not retry. Reconcile this request ID with the merchant and your wallet.')
       c.header("PAYMENT-RESPONSE", pay.responseHeader(settlement));
       c.header("Content-Type", "application/json; charset=utf-8");
       return c.body(responseBody);

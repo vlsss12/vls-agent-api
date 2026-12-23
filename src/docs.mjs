@@ -43,7 +43,7 @@ export function openapi(origin) {
     openapi: "3.1.0",
     info: {
       title: "VLS Agent Quality APIs",
-      version: "0.2.0",
+      version: "0.3.0",
       description:
         "0.01 USDC per report via x402 v2 exact Permit2 on BNB Chain. Send PAYMENT-SIGNATURE after 402. HTTP 429 rate limited, 502 settlement uncertain. Independent builder utilities. Not affiliated with TermiX. Small inline, non-sensitive inputs only.",
     },

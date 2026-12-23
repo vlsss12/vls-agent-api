@@ -23,6 +23,13 @@ export async function createPayments(config, facilitatorOverride) {
       timeoutMs: 3000,
     });
     facilitator.getSupported = () => readClient.getSupported();
+    // Free traffic stays anonymous. Never follow a settlement redirect or treat HTTP 202 as final.
+    facilitator.settle=async (paymentPayload,paymentRequirements)=>{
+      const r=await fetch(FACILITATOR_ORIGIN+'/settle',{method:'POST',redirect:'manual',signal:AbortSignal.timeout(30000),headers:{'Content-Type':'application/json'},body:JSON.stringify({x402Version:2,paymentPayload,paymentRequirements})})
+      const v=await r.json()
+      if(r.status!==200||v.pending||v.errorReason||v.error||v.success!==true||(v.status&&!['success','settled'].includes(v.status)))return {success:false,network:NETWORK,transaction:v.transaction??''}
+      return {success:true,network:v.network,transaction:v.transaction,payer:v.payer}
+    }
   }
   const server = new x402ResourceServer(facilitator).register(
     NETWORK,

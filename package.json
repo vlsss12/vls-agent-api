@@ -1,6 +1,6 @@
 {
   "name": "vls-agent-quality-api",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -17,7 +17,8 @@
     "deploy": "wrangler deploy",
     "test:worker": "node scripts/verify-worker.mjs",
     "test:mcp": "npm --prefix mcp test",
-    "typecheck": "tsc --allowJs --checkJs --noEmit --target esnext --module nodenext --skipLibCheck src/worker.mjs"
+    "typecheck": "tsc --allowJs --checkJs --noEmit --target esnext --module nodenext --skipLibCheck src/worker.mjs",
+    "test:merchant": "node scripts/verify-merchant.mjs"
   },
   "description": "Independent deterministic agent-data and delivery-preflight APIs with x402 settlement on BNB Chain.",
   "dependencies": {

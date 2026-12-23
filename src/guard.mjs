@@ -1,3 +1,4 @@
+import {mutate} from './merchant.mjs'
 import { createHash } from "node:crypto";
 
 // Nonce reservations are shared across isolates. No customer content or payment
@@ -39,7 +40,11 @@ export class PaymentGuard {
   }
   async fetch(request) {
     const route = new URL(request.url).pathname;
-    if (route === "/errors" || route === "/error") {
+    if(route.startsWith('/merchant/')&&request.method==='POST'){
+       const result=await mutate(this.ctx.storage,route.slice(10),await request.json())
+       return Response.json(result)
+    }
+    if (route === "/errors"  || route === "/error") {
       const day = new Date().toISOString().slice(0, 10);
       const failures = await this.ctx.storage.transaction(async (tx) => {
         const count = (await tx.get(day)) ?? 0;

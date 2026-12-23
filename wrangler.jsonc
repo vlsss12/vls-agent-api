@@ -40,7 +40,8 @@
     "DISCOVERY_ENABLED": "true",
     "FACILITATOR_MODE": "payai-free",
     "X402_PAY_TO": "0x7069aA6072db19e7B932eAe49c7E7C61C68aCf74",
-    "TERMIX_OWNERSHIP_PROOF": "{\n  \"accounts\": [\n    \"0x7069aA6072db19e7B932eAe49c7E7C61C68aCf74\"\n  ]\n}"
+    "TERMIX_OWNERSHIP_PROOF": "{\n  \"accounts\": [\n    \"0x7069aA6072db19e7B932eAe49c7E7C61C68aCf74\"\n  ]\n}",
+    "MERCHANT_ENABLED": "false"
   },
   "ratelimits": [
     {
@@ -51,5 +52,10 @@
         "period": 60
       }
     }
-  ]
+  ],
+  "triggers": {
+    "crons": [
+      "17 * * * *"
+    ]
+  }
 }

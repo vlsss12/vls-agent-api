@@ -47,9 +47,22 @@ npm run typecheck
 npm run build
 npm test
 npm run test:worker
+npm run test:merchant
 npm run test:mcp
 ```
 
 The type check follows the Worker module graph. The build regenerates the allowlisted integration kit and bundles a dry-run Worker. Runtime tests intercept the facilitator and exercise local SQLite. The separate [local demo](examples/README.md) needs no wallet. The portal directory is the Vercel project root. Its status function caches public data for 45 seconds. The aggregate 5xx counter is best effort and covers API paths only. Provider stats count TermiX-attributed payments and unique payer wallets, which may differ from customer counts or all direct API sales.
 
 Production deployment is owner-only. The checked-in Wrangler profile points to the live public recipient and domain. For a fork change the Worker name, origin, recipient, domain proof and rate-limit namespace, disable payments and discovery, and use isolated bindings. Never commit account credentials. PayAI free allowance is checked before accepting calls. A healthy process does not prove settlement readiness. No paid end-to-end test or income guarantee.
+
+
+## Merchant capacity and safeguards (v0.3.0)
+
+The default deployed configuration remains `MERCHANT_ENABLED=false`: the existing public PayAI free-allowance route continues to operate. The separately authorized merchant mode is **not active**. It requires a verified dedicated prepaid PayAI balance for the existing recipient, a current published fee, and explicit operator authorization. No automatic purchases, top-ups, or paid traffic are generated.
+
+- One durable ledger covers all six endpoints with a $10 lifetime fee ceiling, a 100-credit reserve and a $0.005 maximum allowed observed settlement fee. Budget is not reset daily. Pricing can change; no estimate guarantees actual fees. An unknown balance, unexpected debit, unresolved settlement, or unavailable/stale pricing blocks merchant settlement. Never retry an uncertain payment.
+- An hourly Worker check records daily fee history and logs low-credit, unavailable-account, and reconciliation alerts. The owner-only `/owner/credits` dashboard is disabled until a strong dashboard password is set as a Cloudflare secret, and exposes no account data on the public portal. Alerts are logged and visible on the private dashboard, not delivered automatically by email or SMS.
+- The operator must sign in at [PayAI Merchant](https://merchant.payai.network), verify the original receiving wallet and prepaid-only balance, and approve any credit purchase separately. Configure `PAYAI_API_KEY_ID`, `PAYAI_API_KEY_SECRET` and `MERCHANT_DASHBOARD_PASSWORD` using Cloudflare Worker secrets, never source code or chat. With the switch still off, inspect the private dashboard and confirm the balance, rate, and approval code. Only after explicit owner approval, configure the `MERCHANT_OWNER_APPROVAL` secret using the displayed code and enable merchant mode. Keep automatic top-ups disabled and the dedicated account funded within the $10 ceiling. If the account endpoint cannot verify ownership/balance, leave the switch off; no workaround is intended.
+- If settlement is ambiguous, pause, reconcile the payment reference, payer wallet and merchant credit ledger using the authoritative sources. The operator must confirm the recorded outcome before any reconciliation action; never re-submit or release a hold on a mere timeout. Disable merchant mode to return to the free route only after checking outstanding operations.
+
+Validation on December 23, 2026: 55 API/client/merchant unit tests plus 6 MCP tests passed, Worker and merchant workerd/SQLite simulations passed, type checking passed and dry-run production bundle succeeded. These tests used isolated mocks and generated test keys; no real paid settlement or merchant credentials were exercised. Live authenticated processing, actual prepaid balance, net profitability and campaign-eligible payments remain unverified.
