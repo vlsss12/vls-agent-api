@@ -1,0 +1,55 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "vls-agent-quality-api",
+  "main": "src/worker.mjs",
+  "compatibility_date": "2026-11-27",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "workers_dev": true,
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "invocation_logs": false,
+      "head_sampling_rate": 1,
+      "persist": true
+    },
+    "redact_query_string": true
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "PAYMENT_GUARD",
+        "class_name": "PaymentGuard"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "PaymentGuard"
+      ]
+    }
+  ],
+  "vars": {
+    "PAYMENTS_ENABLED": "true",
+    "PAID_CALL_VERIFIED": "false",
+    "PUBLIC_ORIGIN": "https://vls-agent-quality-api.vls-agent-tools.workers.dev",
+    "DISCOVERY_ENABLED": "true",
+    "FACILITATOR_MODE": "payai-free",
+    "X402_PAY_TO": "0x7069aA6072db19e7B932eAe49c7E7C61C68aCf74",
+    "TERMIX_OWNERSHIP_PROOF": "{\n  \"accounts\": [\n    \"0x7069aA6072db19e7B932eAe49c7E7C61C68aCf74\"\n  ]\n}"
+  },
+  "ratelimits": [
+    {
+      "name": "LIMIT",
+      "namespace_id": "836014",
+      "simple": {
+        "limit": 60,
+        "period": 60
+      }
+    }
+  ]
+}

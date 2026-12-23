@@ -1,0 +1,22 @@
+{
+  "name": "vls-agent-quality-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "demo": "node demo-workflow.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "description": "Independent local MCP tools for dataset quality and inline delivery preflight. No wallet or payments.",
+  "dependencies": {
+    "@modelcontextprotocol/server": "2.4.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "2.4.0"
+  }
+}

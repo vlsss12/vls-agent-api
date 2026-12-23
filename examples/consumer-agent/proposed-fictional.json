@@ -1,0 +1,26 @@
+{
+  "format": "csv",
+  "data": "id,date,price\n1,2026-02-28,10\n2,2026-11-27,20",
+  "schema": {
+    "required": [
+      "id",
+      "date",
+      "price"
+    ],
+    "columns": {
+      "id": {
+        "type": "integer"
+      },
+      "date": {
+        "type": "date"
+      },
+      "price": {
+        "type": "number",
+        "min": 0
+      }
+    },
+    "uniqueBy": [
+      "id"
+    ]
+  }
+}

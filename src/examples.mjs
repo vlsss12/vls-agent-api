@@ -1,0 +1,2 @@
+export const dataExample = { format: 'csv', data: 'id,date,price\n1,2026-02-30,10\n2,2026-11-27,\n2,2026-11-27,', schema: { required: ['id','date','price'], columns: { id: { type: 'integer' }, date: { type: 'date' }, price: { type: 'number', min: 0 } }, uniqueBy: ['id'] } };
+export const deliveryExample = { files: [{ path: 'report.json', content: '{"summary":"Example report","findings":[]}' }], requirements: { version: 1, allowExtraFiles: false, files: [{ path: 'report.json', type: 'json', requiredKeys: ['summary', 'findings'] }] } };

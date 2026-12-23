@@ -1,0 +1,13 @@
+{
+  "checkedAt": "2026-12-23T16:39:19.817Z",
+  "runtime": "Cloudflare workerd / Miniflare",
+  "facilitator": "fully mocked; no real verification or settlement",
+  "realSqliteDurableGuard": true,
+  "passed": [
+    "data-check response",
+    "delivery-check response",
+    "persisted replay rejection"
+  ],
+  "mockSettlements": 2,
+  "realPayments": 0
+}

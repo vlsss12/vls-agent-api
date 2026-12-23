@@ -1,0 +1,12 @@
+const STAGES=new Set(['supported','allowance','payment-init','payment-verify','payment-settle','replay-guard','request']);
+const CODES=new Set(['PAYMENTS_NOT_CONFIGURED','PAYMENTS_NOT_ENABLED','FREE_ALLOWANCE_UNAVAILABLE','PAYMENT_SERVICE_UNAVAILABLE','PAYMENT_INIT_UNAVAILABLE','ALLOWANCE_CHECK_UNAVAILABLE','PAYMENT_VERIFY_UNAVAILABLE','PAYMENT_ALREADY_RESERVED','REPLAY_GUARD_UNAVAILABLE','SETTLEMENT_UNKNOWN','SETTLEMENT_NOT_CONFIRMED','CHECK_FAILED','INTERNAL_ERROR']);
+/** @param {{stage?:string,code?:string,status?:number,attempt?:number,elapsedMs?:number,requestId?:string}} [fields] */
+export function diagnostic({stage,code,status,attempt,elapsedMs,requestId}={}){
+ const record={event:'vls_diagnostic',stage:STAGES.has(stage)?stage:'request',code:CODES.has(code)?code:'DEPENDENCY_READ_FAILED'};
+ if(Number.isInteger(status)&&status>=100&&status<=599)record.status=status;
+ if(Number.isInteger(attempt)&&attempt>=1&&attempt<=2)record.attempt=attempt;
+ if(Number.isFinite(elapsedMs))record.elapsedMs=Math.min(60000,Math.max(0,Math.round(elapsedMs)));
+ if(typeof requestId==='string'&&/^[a-f0-9-]{36}$/.test(requestId))record.requestId=requestId;
+ return record;
+}
+export function logFailure(fields){console.warn(JSON.stringify(diagnostic(fields)));}

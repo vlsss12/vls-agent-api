@@ -1,0 +1,25 @@
+{
+  "recordedAt": "2026-11-27T07:59:08.958Z",
+  "sources": [
+    {
+      "copy": "vendor/data-check/analyze.mjs",
+      "source": "../agent-data-check/src/analyze.mjs",
+      "sha256": "b9bc3bd48d2a5afd1c25b430516818b0f4d8ef52c11c0141e83283560ef6cebe",
+      "adaptation": "Explicit node:buffer import for Cloudflare compatibility; analysis logic unchanged.",
+      "currentSha256": "94a1718e0cecb01b35737417a2f53b2e065ff29c6cd9afe552c61917fb6af6b4"
+    },
+    {
+      "copy": "vendor/delivery-kit/requirements.mjs",
+      "source": "../termix-delivery-kit/src/requirements.mjs",
+      "sha256": "0d7b5193cab8f14444cfff76e9336e39b9426593b89b3e0ef537f7c2eb3b2a36",
+      "currentSha256": "0d7b5193cab8f14444cfff76e9336e39b9426593b89b3e0ef537f7c2eb3b2a36"
+    },
+    {
+      "copy": "vendor/delivery-kit/secrets.mjs",
+      "source": "../termix-delivery-kit/src/secrets.mjs",
+      "sha256": "9fb6a45e9445a9fdbf2630d410be5ce43efaee10817286fe0d1abe2c50ce6934",
+      "currentSha256": "ecdb931cc3ba3bff55224eb4612e4f5e55bf207f9eb99829a50ff2b6b361a2cf"
+    }
+  ],
+  "note": "Original hashes retained. Current copies include JSDoc type annotations."
+}

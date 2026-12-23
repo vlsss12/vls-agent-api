@@ -1,0 +1,401 @@
+{
+  "beforeInput": {
+    "format": "csv",
+    "data": "id,date,price\n1,2026-02-30,10\n2,2026-11-27,\n2,2026-11-27,",
+    "schema": {
+      "required": [
+        "id",
+        "date",
+        "price"
+      ],
+      "columns": {
+        "id": {
+          "type": "integer"
+        },
+        "date": {
+          "type": "date"
+        },
+        "price": {
+          "type": "number",
+          "min": 0
+        }
+      },
+      "uniqueBy": [
+        "id"
+      ]
+    }
+  },
+  "correctedInput": {
+    "format": "csv",
+    "data": "id,date,price\n1,2026-02-28,10\n2,2026-11-27,20",
+    "schema": {
+      "required": [
+        "id",
+        "date",
+        "price"
+      ],
+      "columns": {
+        "id": {
+          "type": "integer"
+        },
+        "date": {
+          "type": "date"
+        },
+        "price": {
+          "type": "number",
+          "min": 0
+        }
+      },
+      "uniqueBy": [
+        "id"
+      ]
+    }
+  },
+  "before": {
+    "mode": "local",
+    "paymentAuthorized": false,
+    "paidSettlementVerified": false,
+    "marketplaceSubmission": false,
+    "report": {
+      "reportVersion": "1.0",
+      "service": "agent-data-check",
+      "outcome": "fail",
+      "summary": {
+        "rows": 3,
+        "columns": 3,
+        "duplicateRows": 1,
+        "affectedRows": 3,
+        "errors": 4,
+        "warnings": 1,
+        "issuesTotal": 5,
+        "issuesReturned": 5,
+        "issuesTruncated": false,
+        "countsByCode": {
+          "TYPE_MISMATCH": 1,
+          "MISSING_VALUE": 2,
+          "DUPLICATE_ROW": 1,
+          "DUPLICATE_KEY": 1
+        }
+      },
+      "columns": [
+        {
+          "name": "id",
+          "missing": 0,
+          "inferredType": "number",
+          "typeCounts": {
+            "number": 3
+          }
+        },
+        {
+          "name": "date",
+          "missing": 0,
+          "inferredType": "mixed",
+          "typeCounts": {
+            "string": 1,
+            "date": 2
+          }
+        },
+        {
+          "name": "price",
+          "missing": 2,
+          "inferredType": "number",
+          "typeCounts": {
+            "number": 1
+          }
+        }
+      ],
+      "issues": [
+        {
+          "code": "TYPE_MISMATCH",
+          "severity": "error",
+          "row": 1,
+          "location": {
+            "kind": "source_line",
+            "index": 2
+          },
+          "column": "date",
+          "message": "Expected date."
+        },
+        {
+          "code": "MISSING_VALUE",
+          "severity": "error",
+          "row": 2,
+          "location": {
+            "kind": "source_line",
+            "index": 3
+          },
+          "column": "price",
+          "message": "A nonempty value is required."
+        },
+        {
+          "code": "DUPLICATE_ROW",
+          "severity": "warning",
+          "row": 3,
+          "location": {
+            "kind": "source_line",
+            "index": 4
+          },
+          "message": "Row duplicates an earlier row.",
+          "relatedRow": 2
+        },
+        {
+          "code": "DUPLICATE_KEY",
+          "severity": "error",
+          "row": 3,
+          "location": {
+            "kind": "source_line",
+            "index": 4
+          },
+          "message": "Unique-key values repeat.",
+          "relatedRow": 2
+        },
+        {
+          "code": "MISSING_VALUE",
+          "severity": "error",
+          "row": 3,
+          "location": {
+            "kind": "source_line",
+            "index": 4
+          },
+          "column": "price",
+          "message": "A nonempty value is required."
+        }
+      ],
+      "fingerprint": {
+        "algorithm": "sha256",
+        "value": "af5871a0af033b8b6e1dfbab783c565c6e3f3494a86688512e666b486727db25",
+        "scope": "request including schema; not an integrity signature"
+      },
+      "methodology": {
+        "rowsAreOneBased": true,
+        "dates": "YYYY-MM-DD calendar dates only",
+        "numericStrings": "Decimal and scientific notation accepted for number/integer checks; integer must be safe.",
+        "enumComparison": "Strict; CSV cells are strings.",
+        "duplicates": "Exact parsed row equality ignoring object key order. No fuzzy matching.",
+        "inference": "Heuristic type profiling, not semantic truth.",
+        "dataReturned": "No raw cell values or full rows are echoed."
+      }
+    }
+  },
+  "after": {
+    "mode": "local",
+    "paymentAuthorized": false,
+    "paidSettlementVerified": false,
+    "marketplaceSubmission": false,
+    "report": {
+      "reportVersion": "1.0",
+      "service": "agent-data-check",
+      "outcome": "pass",
+      "summary": {
+        "rows": 2,
+        "columns": 3,
+        "duplicateRows": 0,
+        "affectedRows": 0,
+        "errors": 0,
+        "warnings": 0,
+        "issuesTotal": 0,
+        "issuesReturned": 0,
+        "issuesTruncated": false,
+        "countsByCode": {}
+      },
+      "columns": [
+        {
+          "name": "id",
+          "missing": 0,
+          "inferredType": "number",
+          "typeCounts": {
+            "number": 2
+          }
+        },
+        {
+          "name": "date",
+          "missing": 0,
+          "inferredType": "date",
+          "typeCounts": {
+            "date": 2
+          }
+        },
+        {
+          "name": "price",
+          "missing": 0,
+          "inferredType": "number",
+          "typeCounts": {
+            "number": 2
+          }
+        }
+      ],
+      "issues": [],
+      "fingerprint": {
+        "algorithm": "sha256",
+        "value": "881b0ef567c684b06af1f2be4b324b771da81e23030d47fcb9cff133b33df37b",
+        "scope": "request including schema; not an integrity signature"
+      },
+      "methodology": {
+        "rowsAreOneBased": true,
+        "dates": "YYYY-MM-DD calendar dates only",
+        "numericStrings": "Decimal and scientific notation accepted for number/integer checks; integer must be safe.",
+        "enumComparison": "Strict; CSV cells are strings.",
+        "duplicates": "Exact parsed row equality ignoring object key order. No fuzzy matching.",
+        "inference": "Heuristic type profiling, not semantic truth.",
+        "dataReturned": "No raw cell values or full rows are echoed."
+      }
+    }
+  },
+  "incomplete": {
+    "mode": "local",
+    "paymentAuthorized": false,
+    "paidSettlementVerified": false,
+    "marketplaceSubmission": false,
+    "report": {
+      "reportVersion": "1.0",
+      "tool": {
+        "name": "Delivery Kit API",
+        "version": "0.1.0",
+        "affiliation": "Independent tool; not endorsed by TermiX."
+      },
+      "status": "blocked",
+      "summary": {
+        "files": 2,
+        "bytes": 1502,
+        "errors": 1,
+        "warnings": 0,
+        "issuesTotal": 1,
+        "issuesReturned": 1,
+        "issuesTruncated": false
+      },
+      "files": [
+        {
+          "id": "file-001",
+          "path": "quality-report.json",
+          "bytes": 1456,
+          "sha256": "6d9ceaeb5b1be119993f0fe2aee6826bad34446c1d8190ec95d8837427431c88",
+          "scan": {
+            "credentialCandidates": 0,
+            "sensitiveFile": false,
+            "textDecoded": true
+          }
+        },
+        {
+          "id": "file-002",
+          "path": "dataset.csv",
+          "bytes": 46,
+          "sha256": "8ea6112742ff9c770de53dbba4627b9fe403cbcc21bc3794da8eba2ff4617573",
+          "scan": {
+            "credentialCandidates": 0,
+            "sensitiveFile": false,
+            "textDecoded": true
+          }
+        }
+      ],
+      "issues": [
+        {
+          "code": "REQUIRED_FILE_MISSING",
+          "severity": "error",
+          "file": "findings.md"
+        }
+      ],
+      "limitations": [
+        "Inline UTF-8 files only; no URLs, server filesystem access or archive extraction.",
+        "Heuristic credential detection can miss secrets and produce false positives.",
+        "Matched content is not echoed; suspect-file hashes are withheld.",
+        "Hashes identify bytes, not authenticity or quality.",
+        "Ready means configured checks passed, not buyer acceptance or official protocol verification."
+      ]
+    }
+  },
+  "complete": {
+    "mode": "local",
+    "paymentAuthorized": false,
+    "paidSettlementVerified": false,
+    "marketplaceSubmission": false,
+    "report": {
+      "reportVersion": "1.0",
+      "tool": {
+        "name": "Delivery Kit API",
+        "version": "0.1.0",
+        "affiliation": "Independent tool; not endorsed by TermiX."
+      },
+      "status": "ready",
+      "summary": {
+        "files": 3,
+        "bytes": 1780,
+        "errors": 0,
+        "warnings": 0,
+        "issuesTotal": 0,
+        "issuesReturned": 0,
+        "issuesTruncated": false
+      },
+      "files": [
+        {
+          "id": "file-001",
+          "path": "quality-report.json",
+          "bytes": 1456,
+          "sha256": "6d9ceaeb5b1be119993f0fe2aee6826bad34446c1d8190ec95d8837427431c88",
+          "scan": {
+            "credentialCandidates": 0,
+            "sensitiveFile": false,
+            "textDecoded": true
+          }
+        },
+        {
+          "id": "file-002",
+          "path": "dataset.csv",
+          "bytes": 46,
+          "sha256": "8ea6112742ff9c770de53dbba4627b9fe403cbcc21bc3794da8eba2ff4617573",
+          "scan": {
+            "credentialCandidates": 0,
+            "sensitiveFile": false,
+            "textDecoded": true
+          }
+        },
+        {
+          "id": "file-003",
+          "path": "findings.md",
+          "bytes": 278,
+          "sha256": "1e966479ef8c8474063d502bcf1db2c3cbea280b4a6bcaf99439dcc0f1034b3d",
+          "scan": {
+            "credentialCandidates": 0,
+            "sensitiveFile": false,
+            "textDecoded": true
+          }
+        }
+      ],
+      "issues": [],
+      "limitations": [
+        "Inline UTF-8 files only; no URLs, server filesystem access or archive extraction.",
+        "Heuristic credential detection can miss secrets and produce false positives.",
+        "Matched content is not echoed; suspect-file hashes are withheld.",
+        "Hashes identify bytes, not authenticity or quality.",
+        "Ready means configured checks passed, not buyer acceptance or official protocol verification."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "quality-report.json",
+      "content": "{\n  \"reportVersion\": \"1.0\",\n  \"service\": \"agent-data-check\",\n  \"outcome\": \"pass\",\n  \"summary\": {\n    \"rows\": 2,\n    \"columns\": 3,\n    \"duplicateRows\": 0,\n    \"affectedRows\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"issuesTotal\": 0,\n    \"issuesReturned\": 0,\n    \"issuesTruncated\": false,\n    \"countsByCode\": {}\n  },\n  \"columns\": [\n    {\n      \"name\": \"id\",\n      \"missing\": 0,\n      \"inferredType\": \"number\",\n      \"typeCounts\": {\n        \"number\": 2\n      }\n    },\n    {\n      \"name\": \"date\",\n      \"missing\": 0,\n      \"inferredType\": \"date\",\n      \"typeCounts\": {\n        \"date\": 2\n      }\n    },\n    {\n      \"name\": \"price\",\n      \"missing\": 0,\n      \"inferredType\": \"number\",\n      \"typeCounts\": {\n        \"number\": 2\n      }\n    }\n  ],\n  \"issues\": [],\n  \"fingerprint\": {\n    \"algorithm\": \"sha256\",\n    \"value\": \"881b0ef567c684b06af1f2be4b324b771da81e23030d47fcb9cff133b33df37b\",\n    \"scope\": \"request including schema; not an integrity signature\"\n  },\n  \"methodology\": {\n    \"rowsAreOneBased\": true,\n    \"dates\": \"YYYY-MM-DD calendar dates only\",\n    \"numericStrings\": \"Decimal and scientific notation accepted for number/integer checks; integer must be safe.\",\n    \"enumComparison\": \"Strict; CSV cells are strings.\",\n    \"duplicates\": \"Exact parsed row equality ignoring object key order. No fuzzy matching.\",\n    \"inference\": \"Heuristic type profiling, not semantic truth.\",\n    \"dataReturned\": \"No raw cell values or full rows are echoed.\"\n  }\n}\n"
+    },
+    {
+      "path": "dataset.csv",
+      "content": "id,date,price\n1,2026-02-28,10\n2,2026-11-27,20\n"
+    },
+    {
+      "path": "findings.md",
+      "content": "# Fictional dataset quality review\n\nThe original input fails. The explicitly corrected fixture passes.\nChanges: fix an impossible date, supply a fictional missing price, and remove the repeated row.\nNo payment, buyer approval, marketplace delivery or reputation event occurred.\n"
+    }
+  ],
+  "summary": {
+    "input": "fictional",
+    "transport": "actual MCP over stdio",
+    "protocol": "2026-07-28",
+    "stages": [
+      "failing data",
+      "explicitly corrected data passes",
+      "incomplete package blocked",
+      "complete package ready"
+    ],
+    "paymentAuthorized": false,
+    "paidSettlementVerified": false,
+    "marketplaceSubmission": false
+  }
+}

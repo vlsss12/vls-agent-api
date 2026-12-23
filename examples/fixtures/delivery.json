@@ -1,0 +1,22 @@
+{
+  "files": [
+    {
+      "path": "report.json",
+      "content": "{\"summary\":\"Example report\",\"findings\":[]}"
+    }
+  ],
+  "requirements": {
+    "version": 1,
+    "allowExtraFiles": false,
+    "files": [
+      {
+        "path": "report.json",
+        "type": "json",
+        "requiredKeys": [
+          "summary",
+          "findings"
+        ]
+      }
+    ]
+  }
+}

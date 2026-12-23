@@ -1,0 +1,584 @@
+{
+  "mode": "local-fictional-demo",
+  "networkRequests": 0,
+  "paymentAuthorized": false,
+  "paidSettlementVerified": false,
+  "marketplaceSubmission": false,
+  "before": {
+    "reportVersion": "1.0",
+    "service": "agent-data-check",
+    "outcome": "fail",
+    "summary": {
+      "rows": 7,
+      "columns": 5,
+      "duplicateRows": 1,
+      "affectedRows": 3,
+      "errors": 3,
+      "warnings": 1,
+      "issuesTotal": 4,
+      "issuesReturned": 4,
+      "issuesTruncated": false,
+      "countsByCode": {
+        "TYPE_MISMATCH": 1,
+        "MISSING_VALUE": 1,
+        "DUPLICATE_ROW": 1,
+        "DUPLICATE_KEY": 1
+      }
+    },
+    "columns": [
+      {
+        "name": "id",
+        "missing": 0,
+        "inferredType": "number",
+        "typeCounts": {
+          "number": 7
+        }
+      },
+      {
+        "name": "date",
+        "missing": 0,
+        "inferredType": "mixed",
+        "typeCounts": {
+          "string": 1,
+          "date": 6
+        }
+      },
+      {
+        "name": "asset",
+        "missing": 0,
+        "inferredType": "string",
+        "typeCounts": {
+          "string": 7
+        }
+      },
+      {
+        "name": "close",
+        "missing": 1,
+        "inferredType": "number",
+        "typeCounts": {
+          "number": 6
+        }
+      },
+      {
+        "name": "volume",
+        "missing": 0,
+        "inferredType": "number",
+        "typeCounts": {
+          "number": 7
+        }
+      }
+    ],
+    "issues": [
+      {
+        "code": "TYPE_MISMATCH",
+        "severity": "error",
+        "row": 1,
+        "location": {
+          "kind": "source_line",
+          "index": 2
+        },
+        "column": "date",
+        "message": "Expected date."
+      },
+      {
+        "code": "MISSING_VALUE",
+        "severity": "error",
+        "row": 3,
+        "location": {
+          "kind": "source_line",
+          "index": 4
+        },
+        "column": "close",
+        "message": "A nonempty value is required."
+      },
+      {
+        "code": "DUPLICATE_ROW",
+        "severity": "warning",
+        "row": 7,
+        "location": {
+          "kind": "source_line",
+          "index": 8
+        },
+        "message": "Row duplicates an earlier row.",
+        "relatedRow": 6
+      },
+      {
+        "code": "DUPLICATE_KEY",
+        "severity": "error",
+        "row": 7,
+        "location": {
+          "kind": "source_line",
+          "index": 8
+        },
+        "message": "Unique-key values repeat.",
+        "relatedRow": 6
+      }
+    ],
+    "fingerprint": {
+      "algorithm": "sha256",
+      "value": "4da8057ac3189e0af6bad4f73d15bb4aa7a5dcc64036a9dbbcc4e15cced8db81",
+      "scope": "request including schema; not an integrity signature"
+    },
+    "methodology": {
+      "rowsAreOneBased": true,
+      "dates": "YYYY-MM-DD calendar dates only",
+      "numericStrings": "Decimal and scientific notation accepted for number/integer checks; integer must be safe.",
+      "enumComparison": "Strict; CSV cells are strings.",
+      "duplicates": "Exact parsed row equality ignoring object key order. No fuzzy matching.",
+      "inference": "Heuristic type profiling, not semantic truth.",
+      "dataReturned": "No raw cell values or full rows are echoed."
+    }
+  },
+  "after": {
+    "reportVersion": "1.0",
+    "service": "agent-data-check",
+    "outcome": "pass",
+    "summary": {
+      "rows": 6,
+      "columns": 5,
+      "duplicateRows": 0,
+      "affectedRows": 0,
+      "errors": 0,
+      "warnings": 0,
+      "issuesTotal": 0,
+      "issuesReturned": 0,
+      "issuesTruncated": false,
+      "countsByCode": {}
+    },
+    "columns": [
+      {
+        "name": "id",
+        "missing": 0,
+        "inferredType": "number",
+        "typeCounts": {
+          "number": 6
+        }
+      },
+      {
+        "name": "date",
+        "missing": 0,
+        "inferredType": "date",
+        "typeCounts": {
+          "date": 6
+        }
+      },
+      {
+        "name": "asset",
+        "missing": 0,
+        "inferredType": "string",
+        "typeCounts": {
+          "string": 6
+        }
+      },
+      {
+        "name": "close",
+        "missing": 0,
+        "inferredType": "number",
+        "typeCounts": {
+          "number": 6
+        }
+      },
+      {
+        "name": "volume",
+        "missing": 0,
+        "inferredType": "number",
+        "typeCounts": {
+          "number": 6
+        }
+      }
+    ],
+    "issues": [],
+    "fingerprint": {
+      "algorithm": "sha256",
+      "value": "b93879d1cd847446d9c742f02cc51af63b5b67fab028429d608834338250a210",
+      "scope": "request including schema; not an integrity signature"
+    },
+    "methodology": {
+      "rowsAreOneBased": true,
+      "dates": "YYYY-MM-DD calendar dates only",
+      "numericStrings": "Decimal and scientific notation accepted for number/integer checks; integer must be safe.",
+      "enumComparison": "Strict; CSV cells are strings.",
+      "duplicates": "Exact parsed row equality ignoring object key order. No fuzzy matching.",
+      "inference": "Heuristic type profiling, not semantic truth.",
+      "dataReturned": "No raw cell values or full rows are echoed."
+    }
+  },
+  "corrections": [
+    {
+      "operation": "replace",
+      "id": 1,
+      "field": "date",
+      "before": "2026-11-31",
+      "after": "2026-11-26",
+      "basis": "Explicit fictional fixture decision, not a recovered source date."
+    },
+    {
+      "operation": "replace",
+      "id": 3,
+      "field": "close",
+      "before": "",
+      "after": "50",
+      "basis": "Explicit fictional fixture value, not a market quote or estimated price."
+    },
+    {
+      "operation": "remove_exact_duplicate",
+      "id": 6,
+      "sourceLine": 8,
+      "basis": "Remove only the repeated synthetic row; retain the first occurrence."
+    }
+  ],
+  "findings": {
+    "reportVersion": "1.0",
+    "input": "fictional",
+    "source": "Authored synthetic fixtures; no live market feed",
+    "validation": {
+      "before": {
+        "rows": 7,
+        "columns": 5,
+        "duplicateRows": 1,
+        "affectedRows": 3,
+        "errors": 3,
+        "warnings": 1,
+        "issuesTotal": 4,
+        "issuesReturned": 4,
+        "issuesTruncated": false,
+        "countsByCode": {
+          "TYPE_MISMATCH": 1,
+          "MISSING_VALUE": 1,
+          "DUPLICATE_ROW": 1,
+          "DUPLICATE_KEY": 1
+        }
+      },
+      "after": {
+        "rows": 6,
+        "columns": 5,
+        "duplicateRows": 0,
+        "affectedRows": 0,
+        "errors": 0,
+        "warnings": 0,
+        "issuesTotal": 0,
+        "issuesReturned": 0,
+        "issuesTruncated": false,
+        "countsByCode": {}
+      }
+    },
+    "observations": [
+      {
+        "asset": "ALPHA",
+        "startDate": "2026-11-26",
+        "endDate": "2026-11-27",
+        "startClose": 10,
+        "endClose": 12,
+        "changePercent": 20,
+        "totalSyntheticVolume": 220
+      },
+      {
+        "asset": "BETA",
+        "startDate": "2026-11-26",
+        "endDate": "2026-11-27",
+        "startClose": 50,
+        "endClose": 45,
+        "changePercent": -10,
+        "totalSyntheticVolume": 420
+      },
+      {
+        "asset": "GAMMA",
+        "startDate": "2026-11-26",
+        "endDate": "2026-11-27",
+        "startClose": 20,
+        "endClose": 21,
+        "changePercent": 5,
+        "totalSyntheticVolume": 310
+      }
+    ],
+    "methodology": "Two-date close change = (end/start - 1) * 100. Volume is a simple sum of fictional units, not trading value.",
+    "limitations": [
+      "Passing schema checks does not establish source accuracy or financial usefulness.",
+      "No investment recommendation, forecast, external market validation, paid settlement or buyer approval."
+    ]
+  },
+  "requirements": {
+    "version": 1,
+    "allowExtraFiles": false,
+    "files": [
+      {
+        "path": "original.csv",
+        "type": "text",
+        "minBytes": 20
+      },
+      {
+        "path": "corrected.csv",
+        "type": "text",
+        "minBytes": 20
+      },
+      {
+        "path": "quality-before.json",
+        "type": "json",
+        "minBytes": 20
+      },
+      {
+        "path": "quality-after.json",
+        "type": "json",
+        "minBytes": 20
+      },
+      {
+        "path": "corrections.json",
+        "type": "json",
+        "minBytes": 20
+      },
+      {
+        "path": "research.json",
+        "type": "json",
+        "minBytes": 20,
+        "requiredKeys": [
+          "reportVersion",
+          "input",
+          "validation",
+          "observations",
+          "methodology",
+          "limitations"
+        ]
+      },
+      {
+        "path": "summary.md",
+        "type": "text",
+        "minBytes": 20
+      }
+    ]
+  },
+  "files": [
+    {
+      "path": "original.csv",
+      "content": "id,date,asset,close,volume\n1,2026-11-31,ALPHA,10,100\n2,2026-11-27,ALPHA,12,120\n3,2026-11-26,BETA,,200\n4,2026-11-27,BETA,45,220\n5,2026-11-26,GAMMA,20,150\n6,2026-11-27,GAMMA,21,160\n6,2026-11-27,GAMMA,21,160\n"
+    },
+    {
+      "path": "corrected.csv",
+      "content": "id,date,asset,close,volume\n1,2026-11-26,ALPHA,10,100\n2,2026-11-27,ALPHA,12,120\n3,2026-11-26,BETA,50,200\n4,2026-11-27,BETA,45,220\n5,2026-11-26,GAMMA,20,150\n6,2026-11-27,GAMMA,21,160\n"
+    },
+    {
+      "path": "quality-before.json",
+      "content": "{\n  \"reportVersion\": \"1.0\",\n  \"service\": \"agent-data-check\",\n  \"outcome\": \"fail\",\n  \"summary\": {\n    \"rows\": 7,\n    \"columns\": 5,\n    \"duplicateRows\": 1,\n    \"affectedRows\": 3,\n    \"errors\": 3,\n    \"warnings\": 1,\n    \"issuesTotal\": 4,\n    \"issuesReturned\": 4,\n    \"issuesTruncated\": false,\n    \"countsByCode\": {\n      \"TYPE_MISMATCH\": 1,\n      \"MISSING_VALUE\": 1,\n      \"DUPLICATE_ROW\": 1,\n      \"DUPLICATE_KEY\": 1\n    }\n  },\n  \"columns\": [\n    {\n      \"name\": \"id\",\n      \"missing\": 0,\n      \"inferredType\": \"number\",\n      \"typeCounts\": {\n        \"number\": 7\n      }\n    },\n    {\n      \"name\": \"date\",\n      \"missing\": 0,\n      \"inferredType\": \"mixed\",\n      \"typeCounts\": {\n        \"string\": 1,\n        \"date\": 6\n      }\n    },\n    {\n      \"name\": \"asset\",\n      \"missing\": 0,\n      \"inferredType\": \"string\",\n      \"typeCounts\": {\n        \"string\": 7\n      }\n    },\n    {\n      \"name\": \"close\",\n      \"missing\": 1,\n      \"inferredType\": \"number\",\n      \"typeCounts\": {\n        \"number\": 6\n      }\n    },\n    {\n      \"name\": \"volume\",\n      \"missing\": 0,\n      \"inferredType\": \"number\",\n      \"typeCounts\": {\n        \"number\": 7\n      }\n    }\n  ],\n  \"issues\": [\n    {\n      \"code\": \"TYPE_MISMATCH\",\n      \"severity\": \"error\",\n      \"row\": 1,\n      \"location\": {\n        \"kind\": \"source_line\",\n        \"index\": 2\n      },\n      \"column\": \"date\",\n      \"message\": \"Expected date.\"\n    },\n    {\n      \"code\": \"MISSING_VALUE\",\n      \"severity\": \"error\",\n      \"row\": 3,\n      \"location\": {\n        \"kind\": \"source_line\",\n        \"index\": 4\n      },\n      \"column\": \"close\",\n      \"message\": \"A nonempty value is required.\"\n    },\n    {\n      \"code\": \"DUPLICATE_ROW\",\n      \"severity\": \"warning\",\n      \"row\": 7,\n      \"location\": {\n        \"kind\": \"source_line\",\n        \"index\": 8\n      },\n      \"message\": \"Row duplicates an earlier row.\",\n      \"relatedRow\": 6\n    },\n    {\n      \"code\": \"DUPLICATE_KEY\",\n      \"severity\": \"error\",\n      \"row\": 7,\n      \"location\": {\n        \"kind\": \"source_line\",\n        \"index\": 8\n      },\n      \"message\": \"Unique-key values repeat.\",\n      \"relatedRow\": 6\n    }\n  ],\n  \"fingerprint\": {\n    \"algorithm\": \"sha256\",\n    \"value\": \"4da8057ac3189e0af6bad4f73d15bb4aa7a5dcc64036a9dbbcc4e15cced8db81\",\n    \"scope\": \"request including schema; not an integrity signature\"\n  },\n  \"methodology\": {\n    \"rowsAreOneBased\": true,\n    \"dates\": \"YYYY-MM-DD calendar dates only\",\n    \"numericStrings\": \"Decimal and scientific notation accepted for number/integer checks; integer must be safe.\",\n    \"enumComparison\": \"Strict; CSV cells are strings.\",\n    \"duplicates\": \"Exact parsed row equality ignoring object key order. No fuzzy matching.\",\n    \"inference\": \"Heuristic type profiling, not semantic truth.\",\n    \"dataReturned\": \"No raw cell values or full rows are echoed.\"\n  }\n}\n"
+    },
+    {
+      "path": "quality-after.json",
+      "content": "{\n  \"reportVersion\": \"1.0\",\n  \"service\": \"agent-data-check\",\n  \"outcome\": \"pass\",\n  \"summary\": {\n    \"rows\": 6,\n    \"columns\": 5,\n    \"duplicateRows\": 0,\n    \"affectedRows\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"issuesTotal\": 0,\n    \"issuesReturned\": 0,\n    \"issuesTruncated\": false,\n    \"countsByCode\": {}\n  },\n  \"columns\": [\n    {\n      \"name\": \"id\",\n      \"missing\": 0,\n      \"inferredType\": \"number\",\n      \"typeCounts\": {\n        \"number\": 6\n      }\n    },\n    {\n      \"name\": \"date\",\n      \"missing\": 0,\n      \"inferredType\": \"date\",\n      \"typeCounts\": {\n        \"date\": 6\n      }\n    },\n    {\n      \"name\": \"asset\",\n      \"missing\": 0,\n      \"inferredType\": \"string\",\n      \"typeCounts\": {\n        \"string\": 6\n      }\n    },\n    {\n      \"name\": \"close\",\n      \"missing\": 0,\n      \"inferredType\": \"number\",\n      \"typeCounts\": {\n        \"number\": 6\n      }\n    },\n    {\n      \"name\": \"volume\",\n      \"missing\": 0,\n      \"inferredType\": \"number\",\n      \"typeCounts\": {\n        \"number\": 6\n      }\n    }\n  ],\n  \"issues\": [],\n  \"fingerprint\": {\n    \"algorithm\": \"sha256\",\n    \"value\": \"b93879d1cd847446d9c742f02cc51af63b5b67fab028429d608834338250a210\",\n    \"scope\": \"request including schema; not an integrity signature\"\n  },\n  \"methodology\": {\n    \"rowsAreOneBased\": true,\n    \"dates\": \"YYYY-MM-DD calendar dates only\",\n    \"numericStrings\": \"Decimal and scientific notation accepted for number/integer checks; integer must be safe.\",\n    \"enumComparison\": \"Strict; CSV cells are strings.\",\n    \"duplicates\": \"Exact parsed row equality ignoring object key order. No fuzzy matching.\",\n    \"inference\": \"Heuristic type profiling, not semantic truth.\",\n    \"dataReturned\": \"No raw cell values or full rows are echoed.\"\n  }\n}\n"
+    },
+    {
+      "path": "corrections.json",
+      "content": "[\n  {\n    \"operation\": \"replace\",\n    \"id\": 1,\n    \"field\": \"date\",\n    \"before\": \"2026-11-31\",\n    \"after\": \"2026-11-26\",\n    \"basis\": \"Explicit fictional fixture decision, not a recovered source date.\"\n  },\n  {\n    \"operation\": \"replace\",\n    \"id\": 3,\n    \"field\": \"close\",\n    \"before\": \"\",\n    \"after\": \"50\",\n    \"basis\": \"Explicit fictional fixture value, not a market quote or estimated price.\"\n  },\n  {\n    \"operation\": \"remove_exact_duplicate\",\n    \"id\": 6,\n    \"sourceLine\": 8,\n    \"basis\": \"Remove only the repeated synthetic row; retain the first occurrence.\"\n  }\n]\n"
+    },
+    {
+      "path": "research.json",
+      "content": "{\n  \"reportVersion\": \"1.0\",\n  \"input\": \"fictional\",\n  \"source\": \"Authored synthetic fixtures; no live market feed\",\n  \"validation\": {\n    \"before\": {\n      \"rows\": 7,\n      \"columns\": 5,\n      \"duplicateRows\": 1,\n      \"affectedRows\": 3,\n      \"errors\": 3,\n      \"warnings\": 1,\n      \"issuesTotal\": 4,\n      \"issuesReturned\": 4,\n      \"issuesTruncated\": false,\n      \"countsByCode\": {\n        \"TYPE_MISMATCH\": 1,\n        \"MISSING_VALUE\": 1,\n        \"DUPLICATE_ROW\": 1,\n        \"DUPLICATE_KEY\": 1\n      }\n    },\n    \"after\": {\n      \"rows\": 6,\n      \"columns\": 5,\n      \"duplicateRows\": 0,\n      \"affectedRows\": 0,\n      \"errors\": 0,\n      \"warnings\": 0,\n      \"issuesTotal\": 0,\n      \"issuesReturned\": 0,\n      \"issuesTruncated\": false,\n      \"countsByCode\": {}\n    }\n  },\n  \"observations\": [\n    {\n      \"asset\": \"ALPHA\",\n      \"startDate\": \"2026-11-26\",\n      \"endDate\": \"2026-11-27\",\n      \"startClose\": 10,\n      \"endClose\": 12,\n      \"changePercent\": 20,\n      \"totalSyntheticVolume\": 220\n    },\n    {\n      \"asset\": \"BETA\",\n      \"startDate\": \"2026-11-26\",\n      \"endDate\": \"2026-11-27\",\n      \"startClose\": 50,\n      \"endClose\": 45,\n      \"changePercent\": -10,\n      \"totalSyntheticVolume\": 420\n    },\n    {\n      \"asset\": \"GAMMA\",\n      \"startDate\": \"2026-11-26\",\n      \"endDate\": \"2026-11-27\",\n      \"startClose\": 20,\n      \"endClose\": 21,\n      \"changePercent\": 5,\n      \"totalSyntheticVolume\": 310\n    }\n  ],\n  \"methodology\": \"Two-date close change = (end/start - 1) * 100. Volume is a simple sum of fictional units, not trading value.\",\n  \"limitations\": [\n    \"Passing schema checks does not establish source accuracy or financial usefulness.\",\n    \"No investment recommendation, forecast, external market validation, paid settlement or buyer approval.\"\n  ]\n}\n"
+    },
+    {
+      "path": "summary.md",
+      "content": "# Fictional market research sample\n\nThe ALPHA, BETA and GAMMA names, prices and volumes are invented. They are not live assets or market observations.\n\n- ALPHA: 10 to 12; 20% change; 220 fictional volume units.\n- BETA: 50 to 45; -10% change; 420 fictional volume units.\n- GAMMA: 20 to 21; 5% change; 310 fictional volume units.\n\nCalculated only after explicit fixture corrections and a passing schema check. These calculations are descriptive arithmetic, not investment advice or a forecast. Schema validity does not prove truth.\n"
+    }
+  ],
+  "incomplete": {
+    "reportVersion": "1.0",
+    "tool": {
+      "name": "Delivery Kit API",
+      "version": "0.1.0",
+      "affiliation": "Independent tool; not endorsed by TermiX."
+    },
+    "status": "blocked",
+    "summary": {
+      "files": 6,
+      "bytes": 7225,
+      "errors": 1,
+      "warnings": 0,
+      "issuesTotal": 1,
+      "issuesReturned": 1,
+      "issuesTruncated": false
+    },
+    "files": [
+      {
+        "id": "file-001",
+        "path": "original.csv",
+        "bytes": 205,
+        "sha256": "7ceb7686cad4725c84a1fe9e46ba5f7b35807ff3eb02468c448dcf5bfb014da0",
+        "scan": {
+          "credentialCandidates": 0,
+          "sensitiveFile": false,
+          "textDecoded": true
+        }
+      },
+      {
+        "id": "file-002",
+        "path": "corrected.csv",
+        "bytes": 181,
+        "sha256": "d8c6332b6e7110f1f13051aa519e32fb240bbc33e575587fa071debf9728bcb7",
+        "scan": {
+          "credentialCandidates": 0,
+          "sensitiveFile": false,
+          "textDecoded": true
+        }
+      },
+      {
+        "id": "file-003",
+        "path": "quality-before.json",
+        "bytes": 2804,
+        "sha256": "0775a2c643769238c45632584cba51eadea441950d0e92514bcdbb0b6c189184",
+        "scan": {
+          "credentialCandidates": 0,
+          "sensitiveFile": false,
+          "textDecoded": true
+        }
+      },
+      {
+        "id": "file-004",
+        "path": "quality-after.json",
+        "bytes": 1733,
+        "sha256": "9673a1bc4aeb5781bc8df7583fe5a74eb72ce4a69ecc05ef2fb052d6ccdff6f4",
+        "scan": {
+          "credentialCandidates": 0,
+          "sensitiveFile": false,
+          "textDecoded": true
+        }
+      },
+      {
+        "id": "file-005",
+        "path": "research.json",
+        "bytes": 1772,
+        "sha256": "646117977de0fad661dd8fe8f4382e08e145f0634a86a1f673e98df75481f046",
+        "scan": {
+          "credentialCandidates": 0,
+          "sensitiveFile": false,
+          "textDecoded": true
+        }
+      },
+      {
+        "id": "file-006",
+        "path": "summary.md",
+        "bytes": 530,
+        "sha256": "3781c1d753849cec28566148934f722144b4fe49750d55c9fec655e12c5facbb",
+        "scan": {
+          "credentialCandidates": 0,
+          "sensitiveFile": false,
+          "textDecoded": true
+        }
+      }
+    ],
+    "issues": [
+      {
+        "code": "REQUIRED_FILE_MISSING",
+        "severity": "error",
+        "file": "corrections.json"
+      }
+    ],
+    "limitations": [
+      "Inline UTF-8 files only; no URLs, server filesystem access or archive extraction.",
+      "Heuristic credential detection can miss secrets and produce false positives.",
+      "Matched content is not echoed; suspect-file hashes are withheld.",
+      "Hashes identify bytes, not authenticity or quality.",
+      "Ready means configured checks passed, not buyer acceptance or official protocol verification."
+    ]
+  },
+  "complete": {
+    "reportVersion": "1.0",
+    "tool": {
+      "name": "Delivery Kit API",
+      "version": "0.1.0",
+      "affiliation": "Independent tool; not endorsed by TermiX."
+    },
+    "status": "ready",
+    "summary": {
+      "files": 7,
+      "bytes": 7802,
+      "errors": 0,
+      "warnings": 0,
+      "issuesTotal": 0,
+      "issuesReturned": 0,
+      "issuesTruncated": false
+    },
+    "files": [
+      {
+        "id": "file-001",
+        "path": "original.csv",
+        "bytes": 205,
+        "sha256": "7ceb7686cad4725c84a1fe9e46ba5f7b35807ff3eb02468c448dcf5bfb014da0",
+        "scan": {
+          "credentialCandidates": 0,
+          "sensitiveFile": false,
+          "textDecoded": true
+        }
+      },
+      {
+        "id": "file-002",
+        "path": "corrected.csv",
+        "bytes": 181,
+        "sha256": "d8c6332b6e7110f1f13051aa519e32fb240bbc33e575587fa071debf9728bcb7",
+        "scan": {
+          "credentialCandidates": 0,
+          "sensitiveFile": false,
+          "textDecoded": true
+        }
+      },
+      {
+        "id": "file-003",
+        "path": "quality-before.json",
+        "bytes": 2804,
+        "sha256": "0775a2c643769238c45632584cba51eadea441950d0e92514bcdbb0b6c189184",
+        "scan": {
+          "credentialCandidates": 0,
+          "sensitiveFile": false,
+          "textDecoded": true
+        }
+      },
+      {
+        "id": "file-004",
+        "path": "quality-after.json",
+        "bytes": 1733,
+        "sha256": "9673a1bc4aeb5781bc8df7583fe5a74eb72ce4a69ecc05ef2fb052d6ccdff6f4",
+        "scan": {
+          "credentialCandidates": 0,
+          "sensitiveFile": false,
+          "textDecoded": true
+        }
+      },
+      {
+        "id": "file-005",
+        "path": "corrections.json",
+        "bytes": 577,
+        "sha256": "c0c239714e4d3fc1380fec4d4633e112b288816313206aa6960e4a87e6a37ef1",
+        "scan": {
+          "credentialCandidates": 0,
+          "sensitiveFile": false,
+          "textDecoded": true
+        }
+      },
+      {
+        "id": "file-006",
+        "path": "research.json",
+        "bytes": 1772,
+        "sha256": "646117977de0fad661dd8fe8f4382e08e145f0634a86a1f673e98df75481f046",
+        "scan": {
+          "credentialCandidates": 0,
+          "sensitiveFile": false,
+          "textDecoded": true
+        }
+      },
+      {
+        "id": "file-007",
+        "path": "summary.md",
+        "bytes": 530,
+        "sha256": "3781c1d753849cec28566148934f722144b4fe49750d55c9fec655e12c5facbb",
+        "scan": {
+          "credentialCandidates": 0,
+          "sensitiveFile": false,
+          "textDecoded": true
+        }
+      }
+    ],
+    "issues": [],
+    "limitations": [
+      "Inline UTF-8 files only; no URLs, server filesystem access or archive extraction.",
+      "Heuristic credential detection can miss secrets and produce false positives.",
+      "Matched content is not echoed; suspect-file hashes are withheld.",
+      "Hashes identify bytes, not authenticity or quality.",
+      "Ready means configured checks passed, not buyer acceptance or official protocol verification."
+    ]
+  }
+}

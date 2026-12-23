@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "vls-agent-quality": {
+      "command": "node",
+      "args": ["/ABSOLUTE/PATH/TO/termix-builder-api/mcp/server.mjs"]
+    }
+  }
+}

@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>VLS — Agent APIs on BNB Chain</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: auto;
+      width: min(1120px, 90%);
+      background: #0a1012;
+      color: #f0f6f4;
+      font: 16px/1.55 system-ui;
+      --green: #aaf7c5;
+      --rule: 1px solid #283436;
+    }
+    nav,
+    footer,
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 26px;
+      flex-wrap: wrap;
+    }
+    nav,
+    footer {
+      padding: 24px 0;
+      font-size: 14px;
+    }
+    nav {
+      border-bottom: var(--rule);
+    }
+    strong {
+      font: bold 24px Arial;
+      letter-spacing: -1px;
+      margin-right: auto;
+    }
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+    a:hover,
+    small,
+    em,
+    .on {
+      color: var(--green);
+    }
+    small,
+    button,
+    code,
+    em {
+      font:
+        13px/1.6 ui-monospace,
+        monospace;
+    }
+    small {
+      letter-spacing: 1px;
+    }
+    header {
+      position: relative;
+      padding: 80px 0;
+      isolation: isolate;
+    }
+    svg {
+      position: absolute;
+      right: -3%;
+      width: 55%;
+      top: 6%;
+      height: 88%;
+      z-index: -1;
+    }
+    h1 {
+      font: 550 clamp(46px, 6.1vw, 84px)/1.02 system-ui;
+      letter-spacing: -0.066em;
+      margin: 24px 0;
+    }
+    p {
+      color: #a5b6b9;
+      max-width: 490px;
+    }
+    button,
+    .cta {
+      cursor: pointer;
+      background: none;
+      border: none;
+      color: inherit;
+      padding: 12px 16px;
+      border-radius: 7px;
+    }
+    .cta,
+    .selected {
+      background: var(--green);
+      color: #0a201a;
+      font-weight: 600;
+    }
+    .cta {
+      display: inline-block;
+      margin-top: 12px;
+    }
+    section {
+      padding: 38px 0;
+      border-top: var(--rule);
+    }
+    h2 {
+      letter-spacing: -1px;
+      font-size: 30px;
+      margin: 0 auto 0 0;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 29% minmax(0, 1fr);
+      gap: 24px;
+      margin: 26px 0;
+    }
+    aside button {
+      display: block;
+      width: 100%;
+      text-align: left;
+      font-size: 14px;
+      padding: 15px;
+    }
+    button:hover {
+      outline: 1px solid #8ba;
+    }
+    article,
+    #stats div {
+      background: #101a1d;
+      border: var(--rule);
+      border-radius: 12px;
+      padding: 22px;
+      min-width: 0;
+    }
+    pre {
+      padding: 20px;
+      background: #080e10;
+      overflow: auto;
+      color: #d0e7df;
+      font-size: 13px;
+      border-radius: 8px;
+      line-height: 1.65;
+    }
+    #stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin: 20px auto;
+    }
+    b {
+      display: block;
+      font-size: 25px;
+    }
+    footer {
+      border-top: var(--rule);
+    }
+    #copy {
+      border: var(--rule);
+      margin-left: auto;
+    }
+    section a {
+      color: var(--green);
+    }
+    @media (max-width: 760px) {
+      nav {
+        gap: 14px;
+      }
+      header {
+        padding: 44px 0 24px;
+      }
+      svg {
+        position: relative;
+        width: 100%;
+        height: 180px;
+        display: block;
+      }
+      nav strong {
+        width: 100%;
+      }
+      .grid {
+        grid-template-columns: 100%;
+      }
+      aside {
+        display: flex;
+        overflow: auto;
+      }
+      aside button {
+        white-space: nowrap;
+      }
+      article {
+        padding: 15px;
+      }
+      .row {
+        gap: 12px;
+      }
+      #stats {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      #stats div {
+        padding: 12px;
+        font-size: 13px;
+      }
+    }
+  </style>
+  <nav>
+    <strong>◢ VLS</strong><a href="#docs">API explorer</a
+    ><a href="#usage">Usage</a
+    ><a
+      href="https://vls-agent-quality-api.vls-agent-tools.workers.dev/openapi.json"
+      >OpenAPI ↗</a
+    ><em id="state">Checking health…</em>
+  </nav>
+  <header>
+    <small>BNB CHAIN　 /　 x402 V2</small>
+    <h1>Choose an agent.<br />Check the work.</h1>
+    <p>
+      Compare marketplace performance, inspect liquidity and validate files
+      before delivery. Pay 0.01 USDC per report.
+    </p>
+    <div class="row">
+      <a class="cta" href="#docs">Explore six APIs ↓</a
+      ><a
+        href="https://www.agent.family/x402/providers/cmwyqd34r0i8zrl1lzbmlux71"
+        >View on TermiX ↗</a
+      >
+    </div>
+    <svg viewBox="0 0 620 420" fill="none" aria-hidden="true"></svg>
+  </header>
+  <section id="docs">
+    <div class="row">
+      <h2>API explorer</h2>
+      <small>01 / REQUEST A FREE QUOTE</small>
+    </div>
+    <div class="grid">
+      <aside></aside>
+      <article>
+        <div class="row">
+          <em id="route"></em><button id="copy">Copy curl</button>
+        </div>
+        <p id="desc"></p>
+        <pre id="snippet"></pre>
+        <small>HTTP 402　·　PAYMENT-REQUIRED</small>
+        <p>
+          This example stops at the quote. It cannot sign or spend. Use redacted
+          data only.
+        </p>
+      </article>
+    </div>
+    <h3>From quote to report</h3>
+    <p style="max-width: 820px">
+      Inspect the exact BNB Chain USDC terms and recipient. With buyer approval,
+      use an x402 v2 Permit2 client to sign and repeat the same POST with
+      PAYMENT-SIGNATURE. An initial allowance may require BNB gas. Save
+      PAYMENT-RESPONSE on success. If the outcome is unclear, reconcile before
+      retrying.
+    </p>
+    <a
+      href="https://vls-agent-quality-api.vls-agent-tools.workers.dev/integration"
+      >Local Python & JavaScript examples ↗</a
+    >
+  </section>
+  <section id="usage">
+    <small>VLS PRO　 /　 PUBLIC PROVIDER DATA</small>
+    <h2>Owner dashboard</h2>
+    <div id="stats"></div>
+    <p id="stamp"></p>
+    <p>
+      TermiX reports rolling seven-day aggregates. Payers count wallets. Worker
+      errors cover recorded API 5xx responses since instrumentation began,
+      resetting at UTC midnight. Campaign eligibility and rank require official
+      results.
+    </p>
+    <a href="https://www.agent.family/campaigns/x402-christmas-challenge"
+      >Campaign rules ↗</a
+    >
+  </section>
+  <footer>
+    <strong>VLS</strong>Independent provider · vlspro
+    <a href="https://github.com/vlsss12/vls-agent-api">GitHub ↗</a
+    ><a href="https://www.agent.family/x402">TermiX marketplace ↗</a>
+  </footer>
+  <script type="module" src="/app.js"></script>
+</html>

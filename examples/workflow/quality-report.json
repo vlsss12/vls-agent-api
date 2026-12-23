@@ -1,0 +1,58 @@
+{
+  "reportVersion": "1.0",
+  "service": "agent-data-check",
+  "outcome": "pass",
+  "summary": {
+    "rows": 2,
+    "columns": 3,
+    "duplicateRows": 0,
+    "affectedRows": 0,
+    "errors": 0,
+    "warnings": 0,
+    "issuesTotal": 0,
+    "issuesReturned": 0,
+    "issuesTruncated": false,
+    "countsByCode": {}
+  },
+  "columns": [
+    {
+      "name": "id",
+      "missing": 0,
+      "inferredType": "number",
+      "typeCounts": {
+        "number": 2
+      }
+    },
+    {
+      "name": "date",
+      "missing": 0,
+      "inferredType": "date",
+      "typeCounts": {
+        "date": 2
+      }
+    },
+    {
+      "name": "price",
+      "missing": 0,
+      "inferredType": "number",
+      "typeCounts": {
+        "number": 2
+      }
+    }
+  ],
+  "issues": [],
+  "fingerprint": {
+    "algorithm": "sha256",
+    "value": "881b0ef567c684b06af1f2be4b324b771da81e23030d47fcb9cff133b33df37b",
+    "scope": "request including schema; not an integrity signature"
+  },
+  "methodology": {
+    "rowsAreOneBased": true,
+    "dates": "YYYY-MM-DD calendar dates only",
+    "numericStrings": "Decimal and scientific notation accepted for number/integer checks; integer must be safe.",
+    "enumComparison": "Strict; CSV cells are strings.",
+    "duplicates": "Exact parsed row equality ignoring object key order. No fuzzy matching.",
+    "inference": "Heuristic type profiling, not semantic truth.",
+    "dataReturned": "No raw cell values or full rows are echoed."
+  }
+}
