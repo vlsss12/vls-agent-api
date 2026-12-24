@@ -8,7 +8,9 @@ for(const name of ['data-check','delivery-check']) {
  const header=response.headers.get('payment-required');
  if(!header)throw new Error(`${name}: missing payment requirements`);
  const quote=JSON.parse(Buffer.from(header,'base64').toString('utf8'));
- if(quote.x402Version!==2 || !Array.isArray(quote.accepts) || !quote.accepts.length)throw new Error(`${name}: invalid x402 v2 quote`);
+ if(quote.x402Version!==2 || !Array.isArray(quote.accepts) || quote.accepts.length!==1 || quote.resource?.url!==origin+'/v1/'+name)throw new Error(`${name}: invalid x402 v2 quote`);
+ const option=quote.accepts[0];
+ if(option.scheme!=='exact'||option.maxTimeoutSeconds!==120||option.extra?.assetTransferMethod!=='permit2'||typeof option.amount!=='string')throw new Error(name+': unexpected scheme, timeout, transfer method or amount type');
  const terms=quote.accepts.map(x=>({scheme:x.scheme,network:x.network,asset:x.asset,amount:x.amount,payTo:x.payTo}));
  for(const x of terms)if(x.network!=='eip155:56'||x.asset?.toLowerCase()!=='0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d'||String(x.amount)!=='10000000000000000'||x.payTo?.toLowerCase()!=='0x7069aa6072db19e7b932eae49c7e7c61c68acf74')throw new Error(`${name}: terms differ from the documented 0.01 USDC BNB Chain quote; stop for review`);
  results.push({endpoint:`/v1/${name}`,httpStatus:402,terms,reportReceived:false,paymentAuthorized:false});

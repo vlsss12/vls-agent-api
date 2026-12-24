@@ -4,6 +4,10 @@
 
 Six independent POST reports on BNB Chain. Each costs **0.01 USDC**. The API runs on Cloudflare Workers with a SQLite Durable Object for replay prevention. The Vercel site reads the live specification and public aggregates. Independent of TermiX. Real paid settlement was unverified at release on December 23, 2026.
 
+## Try a decision offline
+
+With Node 22+, run `node examples/decision-demo.mjs` to see a thin, stale pool excluded from a digest and two fictional agents compared. Run `node examples/customer-demo/run.mjs` to catch a missing price and delivery file. Both use local fixtures without a wallet. [Choose a report and inspect its quote](examples/README.md).
+
 ## Pick a report
 
 | Route | Input | Output and scope |

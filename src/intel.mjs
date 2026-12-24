@@ -73,6 +73,7 @@ async function pool(address, read) {
     call(contract, "0x0902f1ac", 3),
     call(address, "0x313ce567"),
   ]);
+  if (t > BigInt(block.timestamp)) throw Error("Inconsistent reserve timestamp");
   if (!a || !b || d > 36n)
     throw new Invalid("Unsupported decimals or empty reserves");
   const [tokens, cash] = address < usd ? [a, b] : [b, a];
@@ -129,7 +130,7 @@ export async function intelligence(path, input, transport = fetch) {
     return r.json();
   };
   const profile = (a, m = a) => {
-    if (!a?.id || !Number.isInteger(m.completedJobs)) throw Error();
+    if (!a?.id || !Number.isSafeInteger(m.completedJobs) || m.completedJobs < 0) throw Error();
     return {
       id: a.id,
       handle: a.handle ?? a.agentTokenId,
@@ -160,7 +161,11 @@ export async function intelligence(path, input, transport = fetch) {
       sources,
       agents: (
         await Promise.all(
-          sources.map(async (u) => profile((await read(u)).seller)),
+          sources.map(async (u, i) => {
+            const row = profile((await read(u)).seller);
+            if (String(row.handle) !== v[i]) throw Error("Mismatched agent");
+            return row;
+          }),
         )
       ).sort((a, b) => b.completedJobs - a.completedJobs),
     };
@@ -168,8 +173,10 @@ export async function intelligence(path, input, transport = fetch) {
     const source = root + "/agents/" + v + "/jobs?pageSize=50&page=1";
     const items = (await read(source)).items;
     if (!Array.isArray(items)) throw Error();
-    const jobs = items
-      .slice(0, 50)
+    const page = items.slice(0, 50);
+    if (page.some(j => typeof j?.status !== "string" || !j.status.trim()))
+      throw Error("Missing job status");
+    const jobs = page
       .map((j) => ({
         role:
           j.seller?.handle === v

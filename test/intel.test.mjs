@@ -24,7 +24,7 @@ test("skip detached listings and suppress empty rates", async () => {
 });
 test("rank by completed jobs", async () => {
   const r = await run("/v1/compare", { handles: ["1", "2"] }, async (u) =>
-    Response.json({ seller: { id: u, completedJobs: +u.at(-1) } }),
+    Response.json({ seller: { id: u, handle: u.at(-1), completedJobs: +u.at(-1) } }),
   );
   assert.equal(r.agents[0].completedJobs, 2);
 });
@@ -54,4 +54,12 @@ test("read reserves at fixed block and apply independent flags", async () => {
   });
   assert.equal(r.spotUSDC, 3);
   assert.ok(r.flags.reserveBelow10000USDC && r.flags.noSyncForOneHour);
+});
+test("pool sync after block time cannot be classified as fresh", async () => {
+  const word = n => BigInt(n).toString(16).padStart(64, "0");
+  const now = Math.floor(Date.now()/1000);
+  const responses = ["0x38", {number:"0x11",timestamp:now}, "0x"+word(1),
+    "0x"+word(1)+word(2)+word(now+1), "0x"+word(18)];
+  await assert.rejects(run("/v1/token",catalog["/v1/token"][2],
+    async () => Response.json({result:responses.shift()})));
 });

@@ -23,7 +23,7 @@ print(json.dumps(m.request_report(sys.argv[3],json.loads(sys.argv[4]),local=True
   const { stdout } = await run('python3', ['-c', code, pythonModule, origin, service, JSON.stringify(input)], { timeout: 25000 });
   return JSON.parse(stdout);
 }
-const quote = url => ({ x402Version: 2, resource: { url }, accepts: [{ scheme: 'exact', network: 'eip155:56',
+const quote = url => ({ x402Version: 2, resource: { url }, accepts: [{ scheme: 'exact', maxTimeoutSeconds: 120, network: 'eip155:56',
   asset: '0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d', amount: '10000000000000000',
   payTo: '0x7069aA6072db19e7B932eAe49c7E7C61C68aCf74', extra: { assetTransferMethod: 'permit2' } }] });
 
@@ -67,6 +67,9 @@ test('an unpaid 402 is a quote, not a report; neither client authorizes or retri
 test('both clients reject changed recipient, amount, network, token, resource and transfer method', async () => {
   const url = 'https://vls-agent-quality-api.vls-agent-tools.workers.dev/v1/data-check';
   const cases = [
+    x => { x.accepts[0].maxTimeoutSeconds = 600; },
+    x => { delete x.accepts[0].maxTimeoutSeconds; },
+    x => { x.accepts[0].amount = 10000000000000000; },
     x => { x.accepts[0].payTo = '0x' + '1'.repeat(40); },
     x => { x.accepts[0].amount = '20000000000000000'; },
     x => { x.accepts[0].network = 'eip155:8453'; },
@@ -101,4 +104,34 @@ test('local demo rejects browser-origin requests and payment authorizations', as
       assert.equal(result.status, 403);
     }
   });
+});
+
+test('both clients inspect all six advertised paths without signing', async () => {
+  const seen = [];
+  await listen(http.createServer((req,res) => {
+    seen.push(req.url);
+    assert.equal(req.headers['payment-signature'],undefined);
+    res.writeHead(402, {'PAYMENT-REQUIRED':Buffer.from(JSON.stringify(
+      quote('http://'+req.headers.host+req.url))).toString('base64')});
+    res.end('{}');
+  }), async origin => {
+    for (const service of ['data','delivery','discover','compare','activity','token']) {
+      const expected = '/v1/'+service+(['data','delivery'].includes(service)?'-check':'');
+      const js = await requestReport(service,{}, {local:true,origin});
+      assert.deepEqual(await pythonCall(origin,service,{}),js);
+      assert.equal(js.paymentAuthorized,false);
+      assert.deepEqual(seen.slice(-2),[expected,expected]);
+    }
+  });
+  assert.equal(seen.length,12);
+});
+
+test('offline intelligence demo flags stale thin pools and keeps ambiguous jobs separate', async () => {
+  const {stdout}=await run(process.execPath,[
+    fileURLToPath(new URL('../examples/decision-demo.mjs', import.meta.url))]);
+  const result=JSON.parse(stdout);
+  assert.equal(result.poolReview.reserveUSDC,5000);
+  assert.equal(result.poolReview.withholdSpotFromDigest,true);
+  assert.equal(result.procurementReview.shortlist[0].completedJobs,12);
+  assert.equal(result.procurementReview.unassignedJobs,1);
 });

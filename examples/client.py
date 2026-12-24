@@ -8,7 +8,9 @@ from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_ope
 
 ORIGIN = 'https://vls-agent-quality-api.vls-agent-tools.workers.dev'
 LOCAL_ORIGIN = 'http://127.0.0.1:8421'
-PATHS = {'data': '/v1/data-check', 'delivery': '/v1/delivery-check'}
+PATHS = {
+    'discover': '/v1/discover', 'compare': '/v1/compare', 'activity': '/v1/activity', 'token': '/v1/token',
+    'data': '/v1/data-check', 'delivery': '/v1/delivery-check'}
 EXPECTED = {
     'scheme': 'exact', 'network': 'eip155:56', 'amount': '10000000000000000',
     'asset': '0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d',
@@ -27,11 +29,14 @@ def inspect_quote(quote, url):
         raise ValueError('Unexpected x402 version, resource or payment options.')
     terms = quote['accepts'][0]
     for key, value in EXPECTED.items():
-        if str(terms.get(key, '')).lower() != value:
+        actual = terms.get(key)
+        if not isinstance(actual, str) or (actual.lower() if key in ('asset', 'payTo') else actual) != value:
             raise ValueError(f'Payment term changed: {key}. Stop and review the listing.')
+    if terms.get('maxTimeoutSeconds') != 120:
+        raise ValueError('Unexpected quote timeout.')
     if terms.get('extra', {}).get('assetTransferMethod') != 'permit2':
         raise ValueError('Unexpected transfer method.')
-    return {'price': '0.01 USDC', 'tokenDecimals': 18, **terms}
+    return {**terms, 'price': '0.01 USDC', 'tokenDecimals': 18}
 
 
 def request_report(service, data, local=False):
@@ -73,6 +78,8 @@ def main():
     parser.add_argument('--local', action='store_true', help='Use the separate localhost-only demo.')
     parser.add_argument('--input', type=Path, help='Synthetic or redacted JSON input only.')
     args = parser.parse_args()
+    if args.local and args.service not in ('data', 'delivery'):
+        parser.error('Local reports support data and delivery. For offline intelligence run node examples/decision-demo.mjs')
     file = args.input or Path(__file__).parent / 'fixtures' / f'{args.service}.json'
     try:
         data = json.loads(file.read_text(encoding='utf-8'))

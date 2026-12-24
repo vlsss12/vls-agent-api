@@ -8,8 +8,10 @@ import base64
 root = Path(__file__).resolve().parents[1]
 out = root / 'dist' / 'TermiX-Agent-Integration-Kit.zip'
 out.parent.mkdir(exist_ok=True)
+fixtures = ['fixtures/' + name + '.json' for name in ['discover', 'compare', 'activity', 'token']]
 files = [root / path for path in [
-    'examples/README.md', 'examples/client.mjs', 'examples/client.py',
+    *['examples/' + path for path in fixtures],
+    'src/intel.mjs', 'examples/decision-demo.mjs', 'examples/README.md', 'examples/client.mjs', 'examples/client.py',
     'examples/customer-demo/run.mjs', 'examples/customer-demo/README.md',
     'examples/consumer-agent/agent.mjs', 'examples/consumer-agent/README.md',
     'examples/consumer-agent/proposed-fictional.json',
@@ -47,7 +49,7 @@ with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as archive:
     add(archive, 'package.json', json.dumps(package, indent=2) + '\n')
 
 assets = {}
-for path in ['README.md', 'client.mjs', 'client.py', 'fixtures/data.json', 'fixtures/delivery.json']:
+for path in [*fixtures, 'README.md', 'client.mjs', 'client.py', 'fixtures/data.json', 'fixtures/delivery.json']:
     assets['/integration/' + ('guide.md' if path == 'README.md' else path)] = {
         'type': 'application/json' if path.endswith('.json') else 'text/plain; charset=utf-8',
         'body': (root / 'examples' / path).read_text(encoding='utf-8'),

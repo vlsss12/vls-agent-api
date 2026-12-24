@@ -4,7 +4,9 @@ import { fileURLToPath } from 'node:url';
 
 export const ORIGIN = 'https://vls-agent-quality-api.vls-agent-tools.workers.dev';
 export const LOCAL_ORIGIN = 'http://127.0.0.1:8421';
-const PATHS = { data: '/v1/data-check', delivery: '/v1/delivery-check' };
+const PATHS = {
+  discover: '/v1/discover', compare: '/v1/compare', activity: '/v1/activity', token: '/v1/token',
+  data: '/v1/data-check', delivery: '/v1/delivery-check' };
 const EXPECTED = {
   scheme: 'exact', network: 'eip155:56', amount: '10000000000000000',
   asset: '0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d',
@@ -18,16 +20,17 @@ export function inspectQuote(quote, url) {
   }
   const terms = quote.accepts[0];
   for (const [key, value] of Object.entries(EXPECTED)) {
-    if (String(terms[key] ?? '').toLowerCase() !== value) {
+    if (typeof terms[key] !== 'string' || (['asset','payTo'].includes(key) ? terms[key].toLowerCase() : terms[key]) !== value) {
       throw new Error(`Payment term changed: ${key}. Stop and review the listing.`);
     }
   }
+  if (terms.maxTimeoutSeconds !== 120) throw new Error('Unexpected quote timeout.');
   if (terms.extra?.assetTransferMethod !== 'permit2') throw new Error('Unexpected transfer method.');
-  return { price: '0.01 USDC', tokenDecimals: 18, ...terms };
+  return { ...terms, price: '0.01 USDC', tokenDecimals: 18 };
 }
 
 export async function requestReport(service, input, { local = false, origin } = {}) {
-  if (!PATHS[service]) throw new Error('Choose data or delivery.');
+  if (!Object.hasOwn(PATHS, service)) throw new Error('Choose one of: ' + Object.keys(PATHS).join(', '));
   const base = origin ?? (local ? LOCAL_ORIGIN : ORIGIN);
   // Tests may select a dynamic loopback port. Remote inputs stay on the pinned HTTPS origin.
   if (base !== ORIGIN && !/^http:\/\/127\.0\.0\.1:\d{1,5}$/.test(base)) throw new Error('Unsupported origin.');
@@ -52,6 +55,11 @@ export async function requestReport(service, input, { local = false, origin } = 
     paidSettlementVerified: false, report: await response.json() };
 }
 
+export async function exampleFor(service) {
+  if (!Object.hasOwn(PATHS, service)) throw new Error('Unknown report');
+  return JSON.parse(await readFile(new URL(`./fixtures/${service}.json`, import.meta.url), 'utf8'));
+}
+
 async function main() {
   const args = process.argv.slice(2), service = args.shift();
   let local = false, file;
@@ -59,10 +67,12 @@ async function main() {
     const flag = args.shift();
     if (flag === '--local') local = true;
     else if (flag === '--input' && args.length) file = args.shift();
-    else throw new Error('Usage: node examples/client.mjs data|delivery [--local] [--input sample.json]');
+    else throw new Error('Usage: node examples/client.mjs data|delivery|discover|compare|activity|token [--local] [--input sample.json]');
   }
-  if (!PATHS[service]) throw new Error('Choose data or delivery.');
-  const input = JSON.parse(await readFile(file ?? new URL(`./fixtures/${service}.json`, import.meta.url), 'utf8'));
+  if (!Object.hasOwn(PATHS, service)) throw new Error('Choose one of: ' + Object.keys(PATHS).join(', '));
+  if (local && !['data','delivery'].includes(service))
+    throw new Error('Local reports support data and delivery. For offline intelligence run node examples/decision-demo.mjs');
+  const input = file ? JSON.parse(await readFile(file, 'utf8')) : await exampleFor(service);
   console.log(JSON.stringify(await requestReport(service, input, { local }), null, 2));
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) main().catch(error => {

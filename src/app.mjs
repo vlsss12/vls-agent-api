@@ -126,7 +126,7 @@ export function createApp(env = {}, { facilitator, guard } = {}) {
     c.json({
       name: "VLS Agent Quality APIs",
       description:
-        "Independent data quality and inline delivery preflight tools.",
+        "Agent discovery, comparison, job activity, BNB pool depth, data quality and delivery preflight.",
       endpoints: PATHS.map((path) => ({ method: "POST", path })),
     }),
   );

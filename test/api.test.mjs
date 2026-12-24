@@ -215,3 +215,43 @@ t.mock.method(globalThis,'fetch',async()=>new Response(null,{status:503}))
 assert.equal((await call(app,path,proof,{handle:'123'})).status,503)
 assert.equal(calls.settle,0)
 })
+
+for (const [path, input, bad] of [
+  ['/v1/activity', {handle:'904'}, {items:[{chainOrderId:'22'}]}],
+  ['/v1/compare', {handles:['905','906']}, {seller:{id:'abc',handle:'907',completedJobs:3}}],
+  ['/v1/discover', {query:'snapshot'}, {items:[{agent:{id:'bad'},completedJobs:-1}]}],
+]) {
+  test(path+' rejects malformed upstream results before charging', async t => {
+    const {app,calls}=fixture(), proof=await proofFor(app,path);
+    t.mock.method(globalThis,'fetch',async()=>Response.json(bad));
+    const r=await call(app,path,proof,input);
+    assert.equal(r.status,503);
+    assert.deepEqual(calls,{verify:1,reserved:0,settle:0});
+  });
+}
+
+test('every OpenAPI example has a downloadable fixture and recovery instructions', async () => {
+  const app=createApp();
+  const {paths}=await (await app.request('/openapi.json')).json();
+  assert.equal(Object.keys(paths).length,6);
+  for(const [path,{post}] of Object.entries(paths)){
+    const name=path.slice(4).replace(/-check$/,'');
+    const fixture=await app.request('/integration/fixtures/'+name+'.json');
+    assert.deepEqual(await fixture.json(),post.requestBody.content['application/json'].example);
+    assert.ok(post.responses[200].headers['PAYMENT-RESPONSE']);
+    assert.ok(post.responses[429].headers['Retry-After']);
+    assert.match(post.responses[502].description,/Reconcile/);
+  }
+});
+
+test('inconsistent pool timestamps stop before payment reservation', async t => {
+  const path='/v1/token', {app,calls}=fixture(), proof=await proofFor(app,path);
+  const word=n=>BigInt(n).toString(16).padStart(64,'0');
+  const now=Math.floor(Date.now()/1000);
+  const replies=['0x38',{number:'0x10',timestamp:now},'0x'+word(1),
+    '0x'+word(1)+word(2)+word(now+1),'0x'+word(18)];
+  t.mock.method(globalThis,'fetch',async()=>Response.json({result:replies.shift()}));
+  const result=await call(app,path,proof,{address:'0x'+'3'.repeat(40)});
+  assert.equal(result.status,503);
+  assert.deepEqual(calls,{verify:1,reserved:0,settle:0});
+});

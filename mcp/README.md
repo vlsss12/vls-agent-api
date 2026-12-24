@@ -59,9 +59,9 @@ Corrections are demonstration choices, not automatic guesses about customer data
 
 ## Optional unpaid live quotes
 
-An operator may append `--enable-quotes` to the server's configured arguments. This exposes `vls_get_payment_quote` with a single `service` argument (`data` or `delivery`). This optional tool sends only a built-in fictional fixture to the pinned VLS HTTPS API and inspects the HTTP 402 terms; arbitrary URLs and private input are not accepted by this tool.
+An operator may append `--enable-quotes` to the server's configured arguments. This exposes `vls_get_payment_quote` with a single `service` argument (`data`, `delivery`, `discover`, `compare`, `activity` or `token`). This optional tool sends only a built-in sample fixture to the pinned VLS HTTPS API and inspects the HTTP 402 terms; arbitrary URLs and private input are not accepted by this tool.
 
-The tool cannot sign, approve, spend, accept an order or receive a paid report. It checks the quoted URL, BNB Chain network, USDC token, recipient, amount and Permit2 method. Failure or changed terms stops it. Public price is currently **0.01 USDC/report**. A real purchase is a separate explicitly authorized operation using the current official TermiX skill or another reviewed x402 client; these MCP tools implement no payment flow.
+The tool cannot sign, approve, spend, accept an order or receive a paid report. It checks the quoted URL, BNB Chain network, USDC token, recipient, amount, 120-second timeout and Permit2 method. Failure or changed terms stops it. Public price is currently **0.01 USDC/report**. A real purchase is a separate explicitly authorized operation using the current official TermiX skill or another reviewed x402 client; these MCP tools implement no payment flow.
 
 ## Privacy and limits
 

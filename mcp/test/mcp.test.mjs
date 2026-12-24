@@ -79,6 +79,7 @@ test('remote quote tool is available only with an explicit operator flag and has
     const list = await client.listTools(); const quote = list.tools.find(x => x.name === 'vls_get_payment_quote');
     assert.equal(list.tools.length, 3); assert.equal(quote.annotations.openWorldHint, true);
     assert.deepEqual(Object.keys(quote.inputSchema.properties), ['service']);
+    assert.deepEqual(quote.inputSchema.properties.service.enum, ['data','delivery','discover','compare','activity','token']);
     await expectToolFailure(client, 'vls_get_payment_quote', { service: 'data', signature: 'not-a-payment' });
   });
 });

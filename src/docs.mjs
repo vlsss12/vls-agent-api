@@ -21,7 +21,14 @@ export function openapi(origin) {
     responses: {
       200: {
         description: "Settled payment and completed deterministic report",
+        headers: { "PAYMENT-RESPONSE": { schema: { type: "string" }, description: "Base64 x402 receipt. Store privately." } },
       },
+      400: { description: "Invalid JSON" },
+      413: { description: "Request exceeds 256 KiB" },
+      415: { description: "Use uncompressed application/json" },
+      429: { description: "Rate limited. Respect Retry-After.",
+        headers: { "Retry-After": { schema: { type: "integer" }, description: "Seconds to wait" } } },
+      502: { description: "Settlement uncertain. Reconcile using X-VLS-Request-ID before any new authorization." },
       402: {
         description: "x402 v2 payment requirements; no result released",
         headers: {
