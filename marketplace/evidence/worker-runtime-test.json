@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-24T23:30:15.217Z",
+  "checkedAt": "2026-12-24T23:41:21.196Z",
   "runtime": "Cloudflare workerd / Miniflare",
   "facilitator": "fully mocked; no real verification or settlement",
   "realSqliteDurableGuard": true,
@@ -10,8 +10,12 @@
     "Worker intelligence routes x4 with mocked public sources",
     "transient source recovery with one retry",
     "persistent source failure without settlement",
-    "redirect rejected without following or settling"
+    "redirect rejected without following or settling",
+    "confirmed mock receipt survives recording outage",
+    "same-authorization replay and new same-payer authorization blocked after recording outage",
+    "fresh synthetic payer succeeds independently",
+    "ambiguous settlement persists as a payer hold"
   ],
-  "mockSettlements": 6,
+  "mockSettlements": 9,
   "realPayments": 0
 }

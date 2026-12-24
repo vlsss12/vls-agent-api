@@ -123,3 +123,20 @@ test('hourly low credit alert, fee history and private dashboard without raw acc
  for(const secret of [env.PAYAI_API_KEY_ID,env.PAYAI_API_KEY_SECRET,env.MERCHANT_DASHBOARD_PASSWORD,'private details'])assert.ok(!html.includes(secret)&&!warnings.join('').includes(secret))
  assert.match(html,/98 credits/)
 })
+
+test('free settlement start distinguishes a verified hold, ledger outage and malformed replies',async()=>{
+ const {start, SettlementStartError}=await import('../src/merchant.mjs');
+ const proof={payload:{permit2Authorization:{from:'0x'+'5'.repeat(40),nonce:'42'}}};
+ const env=respond=>({MERCHANT_ENABLED:'false', PAYMENT_GUARD:{idFromName:()=>1,get:()=>({fetch:respond})}});
+ const cases=[
+  [async()=>Response.json({ok:false}),'PAYER_RECONCILIATION_REQUIRED'],
+  [async()=>new Response(null,{status:500}),'SETTLEMENT_LEDGER_UNAVAILABLE'],
+  [async()=>Response.json({ok:'yes'}),'SETTLEMENT_LEDGER_UNAVAILABLE'],
+  [async()=>Response.json(null),'SETTLEMENT_LEDGER_UNAVAILABLE'],
+  [async()=>{throw Error('private upstream error')},'SETTLEMENT_LEDGER_UNAVAILABLE'],
+ ];
+ for(const [respond,reason] of cases)
+  await assert.rejects(start(env(respond),proof,'synthetic'), e=>e instanceof SettlementStartError&&e.reason===reason);
+ const r=await start(env(async()=>Response.json({ok:true})),proof,'synthetic');
+ assert.equal(r.merchant,false);
+});

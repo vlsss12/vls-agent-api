@@ -11,3 +11,17 @@ test('source diagnostics retain only the allowlisted static route and failure fi
  assert.deepEqual(result,{event:'vls_diagnostic',stage:'source-read',code:'SOURCE_UNAVAILABLE',path:'/v1/token',status:503,attempt:1});
  assert.equal(diagnostic({path:'/v1/token?address=private'}).path,undefined);
 });
+test('settlement diagnostics identify only bounded reasons and safe static routes',()=>{
+ const base={stage:'settlement-start',code:'SETTLEMENT_PAUSED',path:'/v1/data-check',status:503};
+ assert.deepEqual(diagnostic({...base,reason:'PAYER_RECONCILIATION_REQUIRED',wallet:'private'}),{event:'vls_diagnostic',...base,reason:'PAYER_RECONCILIATION_REQUIRED'});
+ const unavailable=diagnostic({...base,reason:'SETTLEMENT_LEDGER_UNAVAILABLE',body:'private'});
+ assert.equal(unavailable.reason,'SETTLEMENT_LEDGER_UNAVAILABLE');
+ assert.equal(diagnostic({...base,reason:'private detail'}).reason,undefined);
+ assert.equal(diagnostic({...base,path:'/v1/data-check?q=private'}).path,undefined);
+});
+
+test('finish diagnostics distinguish known confirmed outcome without storing a receipt or payer',()=>{
+ const base={stage:'settlement-finish',code:'SETTLEMENT_LEDGER_FINISH_FAILED',status:200,path:'/v1/data-check'};
+ assert.deepEqual(diagnostic({...base,outcome:'CONFIRMED',receipt:'sensitive',payer:'private'}),{event:'vls_diagnostic',...base,outcome:'CONFIRMED'});
+ assert.equal(diagnostic({...base,outcome:'private message'}).outcome,undefined);
+});

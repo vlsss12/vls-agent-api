@@ -265,3 +265,30 @@ test('recoverable source read retry verifies and settles only once (all mocked)'
   assert.equal(reads,2);
   assert.deepEqual(calls,{verify:1,reserved:1,settle:1});
 });
+
+test('settlement start outage and payer hold are distinct, no settlement called on either',async t=>{
+ const warnings=[];t.mock.method(console,'warn',v=>warnings.push(v));
+ for(const [response,reason] of [
+  [()=>Response.json({ok:false}),'PAYER_RECONCILIATION_REQUIRED'],
+  [()=>new Response(null,{status:500}),'SETTLEMENT_LEDGER_UNAVAILABLE'],
+  [()=>Response.json({ok:'unexpected'}),'SETTLEMENT_LEDGER_UNAVAILABLE'],
+ ]){
+  let verify=0,settle=0;
+  const withGuard={...env,PAYMENT_GUARD:{idFromName:x=>x,get:()=>({fetch:async u=>String(u).endsWith('/merchant/free')?response():Response.json({ok:true})})}};
+  const app=createApp(withGuard,{guard:async()=>true,facilitator:{
+   getSupported:async()=>({kinds:[{x402Version:2,scheme:'exact',network:'eip155:56'}],extensions:[],signers:{}}),
+   verify:async()=>{verify++;return {isValid:true,payer:'0x'+'2'.repeat(40)}},
+   settle:async()=>{settle++;throw Error('must not settle')},
+  }});
+  const proof=await proofFor(app,'/v1/data-check');
+  const r=await app.fetch(new Request(origin+'/v1/data-check',{method:'POST',headers:{'Content-Type':'application/json','PAYMENT-SIGNATURE':encodePaymentSignatureHeader(proof)},body:JSON.stringify(dataExample)}),withGuard,{waitUntil:()=>{}});
+  assert.equal(r.status,503);const body=await r.json();
+  assert.equal(body.error.code,'SETTLEMENT_PAUSED');assert.equal(body.error.reason,undefined);
+  const last=JSON.parse(warnings.at(-1));
+  assert.equal(last.code,'SETTLEMENT_PAUSED');assert.equal(last.reason,reason);
+  assert.equal(last.path,'/v1/data-check');assert.equal(last.requestId,r.headers.get('X-VLS-Request-ID'));
+  assert.match(body.error.message,/No new payment submitted/);
+  assert.equal(verify,1);assert.equal(settle,0);
+  assert.ok(!r.headers.has('PAYMENT-RESPONSE'));
+ }
+});

@@ -189,15 +189,27 @@ export async function checkMerchant(env){
  return {credit,fee}
 }
 
+// Only locally determined, bounded reasons. Never pass an upstream error or a
+// payer identifier back to a caller or the structured diagnostic.
+export class SettlementStartError extends Error {
+ constructor(reason){super(reason);this.reason=reason}
+}
 export async function start(env,proof,id){
  const merchant=enabled(env)
  const p=proof.payload.permit2Authorization
  const payer=hash(p.from.toLowerCase())
  const key=hash(payer+':'+BigInt(p.nonce))
- const budget=merchant?await checkMerchant(env):{}
+ let budget={}
+ if(merchant){
+  try{budget=await checkMerchant(env)}
+  catch{throw new SettlementStartError('MERCHANT_CHECK_UNAVAILABLE')}
+ }
  const op=merchant?'reserve':'free'
- const result=await ledger(env,op,{...budget,payer,id,key})
- if(!result.ok)throw Error('BLOCKED')
+ let result
+ try{result=await ledger(env,op,{...budget,payer,id,key})}
+ catch{throw new SettlementStartError('SETTLEMENT_LEDGER_UNAVAILABLE')}
+ if(result?.ok===false)throw new SettlementStartError(merchant?'MERCHANT_GUARD_BLOCKED':'PAYER_RECONCILIATION_REQUIRED')
+ if(result?.ok!==true)throw new SettlementStartError('SETTLEMENT_LEDGER_UNAVAILABLE')
  return {payer,id,merchant}
 }
 export async function finish(env,attempt,result){

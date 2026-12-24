@@ -1,4 +1,4 @@
-import {enabled,authorized,checkMerchant,paymentPost,start,finish,confirmed,registerDashboard} from './merchant.mjs'
+import {enabled,authorized,checkMerchant,paymentPost,start,finish,confirmed,registerDashboard,SettlementStartError} from './merchant.mjs'
 import { catalog, intelligence, Invalid } from "./intel.mjs";
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
@@ -27,16 +27,18 @@ export function createApp(env = {}, { facilitator, guard } = {}) {
     }));
   const available = config.ready && Boolean(guard || env.PAYMENT_GUARD);
   const discoverable = available && (config.enabled || config.discovery);
-  const error = (c, status, code, message) => {
+  const error = (c, status, code, message, reason = undefined) => {
     if (status >= 500)
       logFailure({
-        stage: "request",
+        stage: reason ? "settlement-start" : "request",
         code,
+        reason,
         status,
         requestId: c.get("requestId"),
         path: c.req.path,
       });
     c.header("X-VLS-Error-Code", code);
+    // Keep the public error envelope unchanged. The bounded reason is operator-only.
     return c.json({ error: { code, message } }, status);
   };
   app.use("*", async (c, next) => {
@@ -328,7 +330,10 @@ export function createApp(env = {}, { facilitator, guard } = {}) {
       try{
         if(env.PAYMENT_GUARD)attempt=await start(env,proof,c.get('requestId'))
         else if(enabled(env))throw Error()
-      }catch{return error(c,503,'SETTLEMENT_PAUSED','Credit, budget or unresolved operation prevents settlement. No new payment submitted.')}
+      }catch(e){
+        const reason=e instanceof SettlementStartError?e.reason:'SETTLEMENT_LEDGER_UNAVAILABLE'
+        return error(c,503,'SETTLEMENT_PAUSED','Credit, budget or unresolved operation prevents settlement. No new payment submitted.',reason)
+      }
       let settlement
       try{
         settlement=enabled(env)?await paymentPost(env,'settle',proof,pay.terms):await pay.settle(proof)
@@ -337,13 +342,23 @@ export function createApp(env = {}, { facilitator, guard } = {}) {
         console.warn('settlement:reconcile '+c.get('requestId'))
         return error(c,502,'SETTLEMENT_UNKNOWN','Do not retry. Reconcile this request ID with the merchant and your wallet.')
       }
+      const settlementConfirmed=confirmed(settlement)
       if(attempt){
+        const warnFinish=(code)=>{
+          console.warn('settlement:reconcile '+attempt.id)
+          logFailure({stage:'settlement-finish',code,status:settlementConfirmed?200:502,
+            outcome:settlementConfirmed?'CONFIRMED':'UNCONFIRMED',requestId:attempt.id,path})
+        }
         try{
           const recorded=await finish(env,attempt,settlement)
-          if(!recorded.ok||recorded.blocked)console.warn('settlement:reconcile '+attempt.id)
-        }catch{console.warn('settlement:reconcile '+attempt.id)}
+          if(recorded?.ok!==true)warnFinish('SETTLEMENT_LEDGER_FINISH_FAILED')
+          else if(recorded.blocked)warnFinish('SETTLEMENT_RECONCILIATION_REQUIRED')
+        }catch{warnFinish('SETTLEMENT_LEDGER_FINISH_FAILED')}
       }
-      if(!confirmed(settlement))return error(c,502,'SETTLEMENT_NOT_CONFIRMED','Do not retry. Reconcile this request ID with the merchant and your wallet.')
+      // A confirmed settlement is not undone by an unavailable ledger. Return
+      // the already-known receipt/report; never resubmit settlement or clear
+      // an unresolved payer hold merely because its recording failed.
+      if(!settlementConfirmed)return error(c,502,'SETTLEMENT_NOT_CONFIRMED','Do not retry. Reconcile this request ID with the merchant and your wallet.')
       c.header("PAYMENT-RESPONSE", pay.responseHeader(settlement));
       c.header("Content-Type", "application/json; charset=utf-8");
       return c.body(responseBody);

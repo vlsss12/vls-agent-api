@@ -10,6 +10,7 @@ import { writeFile } from 'node:fs/promises';
 const origin = 'https://quality.example.com', payTo = `0x${'1'.repeat(40)}`;
 const bundled = await build({ entryPoints: ['src/worker.mjs'], bundle: true, platform: 'browser', format: 'esm', external: ['node:*'], write: false, logLevel: 'silent' });
 const calls = { verify: 0, settle: 0, indexReads: 0 };
+let record;
 const word = n => BigInt(n).toString(16).padStart(64, '0');
 const now = Math.floor(Date.now() / 1000);
 let indexMode = 'recover';
@@ -101,7 +102,12 @@ try {
     assert.equal(r.status,200,await r.clone().text());
   }
   assert.equal(calls.settle,6);
-  const record = { checkedAt: new Date().toISOString(), runtime: 'Cloudflare workerd / Miniflare', facilitator: 'fully mocked; no real verification or settlement', realSqliteDurableGuard: true, passed: ['data-check response', 'delivery-check response', 'persisted replay rejection', 'Worker intelligence routes x4 with mocked public sources', 'transient source recovery with one retry', 'persistent source failure without settlement', 'redirect rejected without following or settling'], mockSettlements: calls.settle, realPayments: 0 };
-  await writeFile('marketplace/evidence/worker-runtime-test.json', JSON.stringify(record, null, 2) + '\n');
-  console.log(JSON.stringify(record, null, 2));
+  record = { checkedAt: new Date().toISOString(), runtime: 'Cloudflare workerd / Miniflare', facilitator: 'fully mocked; no real verification or settlement', realSqliteDurableGuard: true, passed: ['data-check response', 'delivery-check response', 'persisted replay rejection', 'Worker intelligence routes x4 with mocked public sources', 'transient source recovery with one retry', 'persistent source failure without settlement', 'redirect rejected without following or settling'], mockSettlements: calls.settle, realPayments: 0 };
 } finally { await mf.dispose(); }
+
+// Also exercise a test-only DO outage after a confirmed mock settlement.
+const { freeRecovery }=await import("./verify-free-recovery.mjs");
+record.passed.push(...freeRecovery.passed);
+record.mockSettlements+=freeRecovery.mockSettlements;
+await writeFile('marketplace/evidence/worker-runtime-test.json', JSON.stringify(record, null, 2) + '\n');
+console.log(JSON.stringify(record, null, 2));

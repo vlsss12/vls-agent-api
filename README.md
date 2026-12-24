@@ -38,7 +38,7 @@ curl -i https://vls-agent-quality-api.vls-agent-tools.workers.dev/v1/compare \
 1. Require HTTP 402. Decode PAYMENT-REQUIRED from base64 JSON. Reject redirects and unexpected resource URLs. Pin x402 v2, exact, eip155:56, USDC 0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d, amount 10000000000000000 raw units, Permit2, recipient 0x7069aA6072db19e7B932eAe49c7E7C61C68aCf74 and 120-second timeout. Inspect the [quote-only clients](examples/README.md).
 2. After buyer authorization, use a compatible x402 client with a bounded budget. A first Permit2 allowance can require BNB gas. Repeat the identical request with PAYMENT-SIGNATURE over HTTPS. Never send keys to VLS. Use a server-side client.
 3. On 200 store PAYMENT-RESPONSE privately alongside the job ID. Check the report before delivery. On 409 or 502 or a lost response, reconcile the paying wallet first. Never automatically reauthorize. A reserved nonce cannot be reused. A lost report after settlement may require manual support.
-4. Fix 400/413/415/422 before continuing. On 429 respect Retry-After. The limiter allows 60 requests per IP per minute per Cloudflare location, including quotes. On 503 check dependencies and allowance. No automatic credit purchases. The 256 KiB request cap also applies to JSON envelopes.
+4. If HTTP 503 has code SETTLEMENT_PAUSED, no new settlement was submitted; retain X-VLS-Request-ID and ask the provider to reconcile before authorizing another call. Do not treat this as permission to retry. Fix 400/413/415/422 before continuing. On 429 respect Retry-After. The limiter allows 60 requests per IP per minute per Cloudflare location, including quotes. On 503 check dependencies and allowance. No automatic credit purchases. The 256 KiB request cap also applies to JSON envelopes.
 
 ## Reproduce
 
@@ -61,6 +61,9 @@ Production deployment is owner-only. The checked-in Wrangler profile points to t
 
 
 ## Merchant capacity and safeguards (v0.3.0)
+
+**Settlement incident handling.** The public SETTLEMENT_PAUSED response is unchanged. Operator-only structured logs record a bounded reason: PAYER_RECONCILIATION_REQUIRED (the free-mode payer's existing unresolved hold), SETTLEMENT_LEDGER_UNAVAILABLE (storage failure or invalid ledger result), or a merchant check/guard failure. A confirmed payment whose ledger finalization fails still returns its original report and receipt, and the operator log marks SETTLEMENT_LEDGER_FINISH_FAILED with outcome CONFIRMED. That is not permission to submit the payment again. Never release a hold based on age, a generic HTTP status, or an absent transfer alone. The operator must establish the original request reference, exact payment result and terminal status from authoritative facilitator and chain evidence, and confirm the specific review before using the existing documented reconciliation mechanism. Historical logs lacking these new fields cannot retrospectively establish the cause.
+
 
 The default deployed configuration remains `MERCHANT_ENABLED=false`: the existing public PayAI free-allowance route continues to operate. The separately authorized merchant mode is **not active**. It requires a verified dedicated prepaid PayAI balance for the existing recipient, a current published fee, and explicit operator authorization. No automatic purchases, top-ups, or paid traffic are generated.
 
