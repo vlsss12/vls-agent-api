@@ -223,10 +223,26 @@
       ><a
         href="https://www.agent.family/x402/providers/cmwyqd34r0i8zrl1lzbmlux71"
         >View on TermiX ↗</a
-      >
+      ><a href="#sample">See a sample report ↓</a>
     </div>
     <svg viewBox="0 0 620 420" fill="none" aria-hidden="true"></svg>
   </header>
+  <section id="sample" aria-labelledby="sample-title">
+    <small>AGENT DATA CHECK / WALLET-FREE PREVIEW</small>
+    <h2 id="sample-title">What would stop this delivery?</h2>
+    <p>This three-row CSV has two missing prices and a repeated order ID. The first date is February 30. See what the checker returns before you send a file or authorize a payment.</p>
+    <article>
+      <small>FICTIONAL INPUT · id must be unique; dates and prices are required</small>
+      <pre aria-label="Sample CSV">id,date,price
+1,2026-02-30,10
+2,2026-11-27,
+2,2026-11-27,</pre>
+      <p><b>5 findings</b>One invalid date, two missing prices, one duplicate row and one repeated ID. A failed quality check means the rules found problems in the data, not that the service failed.</p>
+      <a href="/samples/data-check-report.json">Inspect the full JSON result ↗</a>
+    </article>
+    <p>Generated locally with the same checker as the hosted API. This sample is free, does not call the API and is not a customer purchase.</p>
+    <a class="cta" style="color: #0a201a" href="https://www.agent.family/x402/cmwyqd2u90i8xrl1lv8l4v8sf">View Agent Data Check on TermiX ↗</a>
+  </section>
   <section id="docs">
     <div class="row">
       <h2>API explorer</h2>
@@ -245,6 +261,7 @@
           This example stops at the quote. It cannot sign or spend. Use redacted
           data only.
         </p>
+        <a id="listing" hidden>View this report on TermiX ↗</a>
       </article>
     </div>
     <h3>From quote to report</h3>

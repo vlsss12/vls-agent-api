@@ -1,0 +1,120 @@
+{
+  "reportVersion": "1.0",
+  "service": "agent-data-check",
+  "outcome": "fail",
+  "summary": {
+    "rows": 3,
+    "columns": 3,
+    "duplicateRows": 1,
+    "affectedRows": 3,
+    "errors": 4,
+    "warnings": 1,
+    "issuesTotal": 5,
+    "issuesReturned": 5,
+    "issuesTruncated": false,
+    "countsByCode": {
+      "TYPE_MISMATCH": 1,
+      "MISSING_VALUE": 2,
+      "DUPLICATE_ROW": 1,
+      "DUPLICATE_KEY": 1
+    }
+  },
+  "columns": [
+    {
+      "name": "id",
+      "missing": 0,
+      "inferredType": "number",
+      "typeCounts": {
+        "number": 3
+      }
+    },
+    {
+      "name": "date",
+      "missing": 0,
+      "inferredType": "mixed",
+      "typeCounts": {
+        "string": 1,
+        "date": 2
+      }
+    },
+    {
+      "name": "price",
+      "missing": 2,
+      "inferredType": "number",
+      "typeCounts": {
+        "number": 1
+      }
+    }
+  ],
+  "issues": [
+    {
+      "code": "TYPE_MISMATCH",
+      "severity": "error",
+      "row": 1,
+      "location": {
+        "kind": "source_line",
+        "index": 2
+      },
+      "column": "date",
+      "message": "Expected date."
+    },
+    {
+      "code": "MISSING_VALUE",
+      "severity": "error",
+      "row": 2,
+      "location": {
+        "kind": "source_line",
+        "index": 3
+      },
+      "column": "price",
+      "message": "A nonempty value is required."
+    },
+    {
+      "code": "DUPLICATE_ROW",
+      "severity": "warning",
+      "row": 3,
+      "location": {
+        "kind": "source_line",
+        "index": 4
+      },
+      "message": "Row duplicates an earlier row.",
+      "relatedRow": 2
+    },
+    {
+      "code": "DUPLICATE_KEY",
+      "severity": "error",
+      "row": 3,
+      "location": {
+        "kind": "source_line",
+        "index": 4
+      },
+      "message": "Unique-key values repeat.",
+      "relatedRow": 2
+    },
+    {
+      "code": "MISSING_VALUE",
+      "severity": "error",
+      "row": 3,
+      "location": {
+        "kind": "source_line",
+        "index": 4
+      },
+      "column": "price",
+      "message": "A nonempty value is required."
+    }
+  ],
+  "fingerprint": {
+    "algorithm": "sha256",
+    "value": "af5871a0af033b8b6e1dfbab783c565c6e3f3494a86688512e666b486727db25",
+    "scope": "request including schema; not an integrity signature"
+  },
+  "methodology": {
+    "rowsAreOneBased": true,
+    "dates": "YYYY-MM-DD calendar dates only",
+    "numericStrings": "Decimal and scientific notation accepted for number/integer checks; integer must be safe.",
+    "enumComparison": "Strict; CSV cells are strings.",
+    "duplicates": "Exact parsed row equality ignoring object key order. No fuzzy matching.",
+    "inference": "Heuristic type profiling, not semantic truth.",
+    "dataReturned": "No raw cell values or full rows are echoed."
+  }
+}

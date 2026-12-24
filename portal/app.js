@@ -9,6 +9,14 @@ for (let i = 0; i < 68; i++) {
   $("svg").append(p);
 }
 const base = "https://vls-agent-quality-api.vls-agent-tools.workers.dev";
+const listings = {
+  "/v1/discover": "https://www.agent.family/x402/cmy0cvmxp0aegsb1kjupvjhdf",
+  "/v1/compare": "https://www.agent.family/x402/cmy0cvmz90aeisb1kym9sxog9",
+  "/v1/activity": "https://www.agent.family/x402/cmy0cvn1w0aeksb1k49dpjm3c",
+  "/v1/token": "https://www.agent.family/x402/cmy0cvn2h0aemsb1kq5xasmjf",
+  "/v1/data-check": "https://www.agent.family/x402/cmwyqd2u90i8xrl1lv8l4v8sf",
+  "/v1/delivery-check": "https://www.agent.family/x402/cmwyqd35x0i90rl1lr2boef0u"
+};
 fetch(base + "/openapi.json")
   .then((r) => r.json())
   .then(({ paths }) => {
@@ -21,6 +29,10 @@ fetch(base + "/openapi.json")
         b.classList.add("selected");
         $("#route").textContent = "POST " + path;
         $("#desc").textContent = post.description;
+        const listing = $("#listing");
+        listing.hidden = !Object.hasOwn(listings, path);
+        if (!listing.hidden) listing.href = listings[path];
+        else listing.removeAttribute("href");
         $("#snippet").textContent =
           "curl -i '" +
           base +
