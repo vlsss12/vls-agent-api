@@ -6,3 +6,8 @@ test('diagnostics cannot retain arbitrary error text, inputs or credentials',()=
 test('each failed external read records bounded attempt and upstream status',async()=>{
  const logs=[];await assert.rejects(retryRead(async()=>{const e=Error('not logged');e.upstreamStatus=429;throw e;},async()=>{},x=>logs.push(x)));assert.equal(logs.length,2);assert.deepEqual(logs.map(x=>[x.attempt,x.status]),[[1,429],[2,429]]);
 });
+test('source diagnostics retain only the allowlisted static route and failure fields',()=>{
+ const result=diagnostic({stage:'source-read',code:'SOURCE_UNAVAILABLE',path:'/v1/token',status:503,attempt:1,body:'do not log'});
+ assert.deepEqual(result,{event:'vls_diagnostic',stage:'source-read',code:'SOURCE_UNAVAILABLE',path:'/v1/token',status:503,attempt:1});
+ assert.equal(diagnostic({path:'/v1/token?address=private'}).path,undefined);
+});

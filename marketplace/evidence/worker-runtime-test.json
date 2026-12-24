@@ -1,13 +1,17 @@
 {
-  "checkedAt": "2026-12-23T17:13:30.154Z",
+  "checkedAt": "2026-12-24T23:30:15.217Z",
   "runtime": "Cloudflare workerd / Miniflare",
   "facilitator": "fully mocked; no real verification or settlement",
   "realSqliteDurableGuard": true,
   "passed": [
     "data-check response",
     "delivery-check response",
-    "persisted replay rejection"
+    "persisted replay rejection",
+    "Worker intelligence routes x4 with mocked public sources",
+    "transient source recovery with one retry",
+    "persistent source failure without settlement",
+    "redirect rejected without following or settling"
   ],
-  "mockSettlements": 2,
+  "mockSettlements": 6,
   "realPayments": 0
 }

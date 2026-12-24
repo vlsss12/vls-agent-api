@@ -97,7 +97,34 @@ async function pool(address, read) {
       "Single pool ratio, manipulable. Ignores fees, taxes, slippage and token restrictions. Thresholds are heuristics.",
   };
 }
-export async function intelligence(path, input, transport = fetch) {
+// Only idempotent reads of our allowlisted TermiX index and BSC RPC are retried.
+const transientReadStatus = new Set([408, 500, 502, 503, 504]);
+async function readSource(transport, url, opts, deadline, onFailure, path) {
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    deadline.throwIfAborted();
+    const started = Date.now();
+    const signal = AbortSignal.any([deadline, AbortSignal.timeout(4500)]);
+    let response, retryable = false, error;
+    try {
+      // Workers rejects redirect:"error" BEFORE any network request.
+      // Manual mode preserves fail-closed no-redirect behavior on Workers and Node.
+      response = await transport(url, { ...opts, redirect: "manual", signal });
+    } catch (e) {
+      error = e;
+      retryable = true;
+    }
+    if (response?.status === 404) throw new Invalid("No record");
+    if (response?.ok) return response.json();
+    const status = response?.status;
+    if (status !== undefined) retryable = transientReadStatus.has(status);
+    onFailure?.({ stage: "source-read", code: "SOURCE_UNAVAILABLE", path,
+      status, attempt, elapsedMs: Date.now() - started });
+    if (!retryable || attempt === 2 || deadline.aborted) throw error ?? Error("Source unavailable");
+    await new Promise(resolve => setTimeout(resolve, 150));
+  }
+  throw Error("Source unavailable");
+}
+export async function intelligence(path, input, transport = fetch, onFailure = undefined) {
   if (!input || typeof input !== "object" || Object.keys(input).length !== 1)
     throw new Invalid();
   const [key, s] = Object.entries(catalog[path][3])[0];
@@ -122,13 +149,10 @@ export async function intelligence(path, input, transport = fetch) {
   const k = path + JSON.stringify(v);
   if (transport === fetch && cache.get(k)?.until > Date.now())
     return cache.get(k).report;
-  const signal = AbortSignal.timeout(9000);
-  const read = async (url, opts = {}) => {
-    const r = await transport(url, { ...opts, redirect: "error", signal });
-    if (r.status === 404) throw new Invalid("No record");
-    if (!r.ok) throw Error();
-    return r.json();
-  };
+  // A single response budget covers every upstream read and its one retry.
+  // Keep this far below the 120-second authorization window.
+  const deadline = AbortSignal.timeout(12000);
+  const read = (url, opts = {}) => readSource(transport, url, opts, deadline, onFailure, path);
   const profile = (a, m = a) => {
     if (!a?.id || !Number.isSafeInteger(m.completedJobs) || m.completedJobs < 0) throw Error();
     return {

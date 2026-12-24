@@ -34,6 +34,7 @@ export function createApp(env = {}, { facilitator, guard } = {}) {
         code,
         status,
         requestId: c.get("requestId"),
+        path: c.req.path,
       });
     c.header("X-VLS-Error-Code", code);
     return c.json({ error: { code, message } }, status);
@@ -262,7 +263,10 @@ export function createApp(env = {}, { facilitator, guard } = {}) {
       let report;
       try {
         report = catalog[path]
-          ? await intelligence(path, input)
+          ? await intelligence(path, input, fetch, fields => logFailure({
+              ...fields,
+              requestId: c.get("requestId")
+            }))
           : path === "/v1/data-check"
             ? runDataCheck(input)
             : checkPackage(preparePackage(input));

@@ -255,3 +255,13 @@ test('inconsistent pool timestamps stop before payment reservation', async t => 
   assert.equal(result.status,503);
   assert.deepEqual(calls,{verify:1,reserved:0,settle:0});
 });
+
+test('recoverable source read retry verifies and settles only once (all mocked)',async t=>{
+  const path='/v1/discover', {app,calls}=fixture(), proof=await proofFor(app,path);
+  let reads=0;
+  t.mock.method(globalThis,'fetch',async()=>++reads===1?new Response(null,{status:503}):Response.json({items:[{agent:{id:'sample'},completedJobs:1}]}));
+  const r=await call(app,path,proof,{query:'synthetic retry source'});
+  assert.equal(r.status,200);
+  assert.equal(reads,2);
+  assert.deepEqual(calls,{verify:1,reserved:1,settle:1});
+});

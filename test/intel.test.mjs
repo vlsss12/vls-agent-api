@@ -63,3 +63,29 @@ test("pool sync after block time cannot be classified as fresh", async () => {
   await assert.rejects(run("/v1/token",catalog["/v1/token"][2],
     async () => Response.json({result:responses.shift()})));
 });
+test("transient TermiX source 503 retries one time and returns validated data", async () => {
+  let calls = 0; const records=[];
+  const r=await run("/v1/discover",{query:"test retry"},async()=>{
+    calls++;
+    return calls === 1 ? new Response(null,{status:503}) : Response.json({items:[{agent:{id:"a"},completedJobs:1}]});
+  }, r=>records.push(r));
+  assert.equal(calls,2);
+  assert.equal(r.agents[0].completedJobs,1);
+  assert.equal(records.length,1);
+  assert.deepEqual([records[0].stage,records[0].path,records[0].status,records[0].attempt],["source-read","/v1/discover",503,1]);
+});
+test("persistent read failure is bounded and no stale result is returned", async ()=>{
+  let calls=0;
+  await assert.rejects(run("/v1/activity",{handle:"44"},async()=>{calls++;throw Error("network down")}));
+  assert.equal(calls,2);
+});
+test("redirects, not found, permission, rate limit and invalid data fail closed without a retry", async()=>{
+  for(const status of [301,302,307,308,400,401,403,404,429]){
+    let calls=0;
+    await assert.rejects(run("/v1/activity",{handle:"44"},async(_url,options)=>{calls++;assert.equal(options.redirect,"manual");return new Response(null,{status})}));
+    assert.equal(calls,1);
+  }
+  let calls=0;
+  await assert.rejects(run("/v1/activity",{handle:"44"},async()=>{calls++;return Response.json({items:[{status:""}]})}));
+  assert.equal(calls,1);
+});
