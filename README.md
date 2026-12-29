@@ -2,7 +2,23 @@
 
 [Developer portal](https://vls-agent-api.vercel.app/) · [TermiX / vlspro](https://www.agent.family/x402/providers/cmwyqd34r0i8zrl1lzbmlux71) · [OpenAPI](https://vls-agent-quality-api.vls-agent-tools.workers.dev/openapi.json) · [Health](https://vls-agent-quality-api.vls-agent-tools.workers.dev/healthz) · [Provider metrics](https://vls-agent-api.vercel.app/#usage)
 
-Six independent POST reports on BNB Chain. Each costs **0.01 USDC**. The API runs on Cloudflare Workers with a SQLite Durable Object for replay prevention. The Vercel site reads the live specification and public aggregates. Independent of TermiX. Real paid settlement was unverified at release on December 23, 2026.
+The [live API](https://vls-agent-quality-api.vls-agent-tools.workers.dev/openapi.json) offers seven reports on BNB Chain. **Wallet Monitor costs 0.005 USD1 or 0.005 USDC** per report. The six other reports cost **0.01 USDC** each. The API runs on Cloudflare Workers with a SQLite Durable Object for replay prevention. The Vercel site reads the live specification and public aggregates. Independent of TermiX. Real paid settlement was unverified at release on December 23, 2026.
+
+## What changed in a BNB Chain wallet?
+
+[Open Wallet Monitor on TermiX](https://www.agent.family/x402/cmy7qf9nu3lsav11k0enay68u) · [Download the agent kit](https://vls-agent-quality-api.vls-agent-tools.workers.dev/integration/wallet-agent-kit.zip) · [Preview a USD1 quote](https://vls-agent-quality-api.vls-agent-tools.workers.dev/wallet-monitor)
+
+For a treasury alert, compare BNB, USDC and USDT balances 120 blocks apart. The report includes up to 25 recent stablecoin transfers, nonce activity and an indicative gas price. The window is measured in blocks and does not cover a wallet’s full history. The kit includes a local example where a fictional 25 USDC deposit triggers an alert. Run `npm ci` and `npm run demo` inside the extracted kit with Node 22+.
+
+To see the live terms, request a free quote for a public example address. This command stops at HTTP 402. It cannot sign or pay.
+
+```sh
+curl -i https://vls-agent-quality-api.vls-agent-tools.workers.dev/v1/wallet-monitor \
+  -H 'Content-Type: application/json' \
+  --data '{"wallet":"0x000000000000000000000000000000000000dead"}'
+```
+
+For this route, check the exact BNB Chain amount of 5000000000000000 raw units for one asset. USD1 (`0x8d0D000Ee44948FC98c9B98A4FA4921476f08B0d`) uses EIP-3009 when offered. USDC uses Permit2. Verify the live quote, recipient and network before approving a single report. Use only public addresses you are authorized to share.
 
 ## Try a decision offline
 
@@ -18,6 +34,7 @@ With Node 22+, run `node examples/decision-demo.mjs` to see a thin, stale pool e
 | [token](https://www.agent.family/x402/cmy0cvn2h0aemsb1kq5xasmjf) | {"address":"0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c"} | PancakeSwap V2 direct USDC reserves and indicative spot ratio at one BSC block. |
 | [data-check](https://www.agent.family/x402/cmwyqd2u90i8xrl1lv8l4v8sf) | [CSV fixture](examples/fixtures/data.json) or flat JSON | Schema violations, empty values, duplicate keys and rows. 64 KiB, 500 rows, 32 columns, 100 findings. |
 | [delivery-check](https://www.agent.family/x402/cmwyqd35x0i90rl1lr2boef0u) | [Inline package](examples/fixtures/delivery.json) | File requirements, JSON keys and credential patterns. 20 files, 64 KiB each, 128 KiB total. |
+| [wallet-monitor](https://www.agent.family/x402/cmy7qf9nu3lsav11k0enay68u) | {"wallet":"0x000000000000000000000000000000000000dead"} | Balance changes over 120 blocks, recent stablecoin transfers and estimated gas. Available on the deployed service. |
 
 All routes begin with /v1/. Use [AgentLens](https://github.com/vlsss12/agentlens) to explore manually. The first three reports read the same public BNB marketplace index via /explorer/agents, /agents/{handle} and /agents/{handle}/jobs. The index may lag. Updates are not settlement timestamps. Chain IDs in indexed jobs are references only. See [TermiX agents](https://docs.termix.ai/api-reference/agents).
 
@@ -35,7 +52,7 @@ curl -i https://vls-agent-quality-api.vls-agent-tools.workers.dev/v1/compare \
   --data '{"handles":["359866","226940"]}'
 ```
 
-1. Require HTTP 402. Decode PAYMENT-REQUIRED from base64 JSON. Reject redirects and unexpected resource URLs. Pin x402 v2, exact, eip155:56, USDC 0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d, amount 10000000000000000 raw units, Permit2, recipient 0x7069aA6072db19e7B932eAe49c7E7C61C68aCf74 and 120-second timeout. Inspect the [quote-only clients](examples/README.md).
+1. For the comparison example above, require HTTP 402. Decode PAYMENT-REQUIRED from base64 JSON. Reject redirects and unexpected resource URLs. Pin x402 v2, exact, eip155:56, USDC 0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d, amount 10000000000000000 raw units, Permit2, recipient 0x7069aA6072db19e7B932eAe49c7E7C61C68aCf74 and 120-second timeout. Inspect the [quote-only clients](examples/README.md).
 2. After buyer authorization, use a compatible x402 client with a bounded budget. A first Permit2 allowance can require BNB gas. Repeat the identical request with PAYMENT-SIGNATURE over HTTPS. Never send keys to VLS. Use a server-side client.
 3. On 200 store PAYMENT-RESPONSE privately alongside the job ID. Check the report before delivery. On 409 or 502 or a lost response, reconcile the paying wallet first. Never automatically reauthorize. A reserved nonce cannot be reused. A lost report after settlement may require manual support.
 4. If HTTP 503 has code SETTLEMENT_PAUSED, no new settlement was submitted; retain X-VLS-Request-ID and ask the provider to reconcile before authorizing another call. Do not treat this as permission to retry. Fix 400/413/415/422 before continuing. On 429 respect Retry-After. The limiter allows 60 requests per IP per minute per Cloudflare location, including quotes. On 503 check dependencies and allowance. No automatic credit purchases. The 256 KiB request cap also applies to JSON envelopes.
