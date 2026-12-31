@@ -2,7 +2,23 @@
 
 [Developer portal](https://vls-agent-api.vercel.app/) · [TermiX / vlspro](https://www.agent.family/x402/providers/cmwyqd34r0i8zrl1lzbmlux71) · [OpenAPI](https://vls-agent-quality-api.vls-agent-tools.workers.dev/openapi.json) · [Health](https://vls-agent-quality-api.vls-agent-tools.workers.dev/healthz) · [Provider metrics](https://vls-agent-api.vercel.app/#usage)
 
-The [live API](https://vls-agent-quality-api.vls-agent-tools.workers.dev/openapi.json) offers seven reports on BNB Chain. **Wallet Monitor costs 0.005 USD1 or 0.005 USDC** per report. The six other reports cost **0.01 USDC** each. The API runs on Cloudflare Workers with a SQLite Durable Object for replay prevention. The Vercel site reads the live specification and public aggregates. Independent of TermiX. Real paid settlement was unverified at release on December 23, 2026.
+The [live API](https://vls-agent-quality-api.vls-agent-tools.workers.dev/openapi.json) offers seven reports on BNB Chain. **Wallet Monitor costs 0.005 USD1 or 0.005 USDC** per report. **Agent Data Check costs 0.001 USD1 or 0.001 USDC** per report. The remaining five reports cost **0.01 USDC** each. The API runs on Cloudflare Workers with a SQLite Durable Object for replay prevention. The Vercel site reads the live specification and public aggregates. Independent of TermiX. Real paid settlement was unverified at release on December 23, 2026.
+
+## Does the CSV contain the right wallets?
+
+[Try the free 100-wallet demo](https://vls-transfer-demo.vercel.app/100-wallets/) · [Agent Data Check on TermiX](https://www.agent.family/x402/cmwyqd2u90i8xrl1lv8l4v8sf)
+
+Choose “Wrong wallet” and enable “Check against requested wallets”. The last address is unique but falls outside the allowed list. Use `uniqueBy` to catch repeated keys and `schema.columns.wallet.enum` for up to 100 expected addresses. The demo separately compares both lists to identify missing wallets.
+
+For an unsigned quote, send this synthetic example. It stops at HTTP 402 without making a payment.
+
+```sh
+curl -i https://vls-agent-quality-api.vls-agent-tools.workers.dev/v1/data-check \
+  -H 'Content-Type: application/json' \
+  --data '{"format":"csv","data":"id,price\n1,10\n1,20","schema":{"uniqueBy":["id"]}}'
+```
+
+Check for 1000000000000000 raw units of one offered token on BNB Chain. USD1 uses EIP-3009 and USDC uses Permit2. A completed report that finds errors is billable. Use only non-sensitive data.
 
 ## What changed in a BNB Chain wallet?
 
@@ -84,7 +100,7 @@ Production deployment is owner-only. The checked-in Wrangler profile points to t
 
 The default deployed configuration remains `MERCHANT_ENABLED=false`: the existing public PayAI free-allowance route continues to operate. The separately authorized merchant mode is **not active**. It requires a verified dedicated prepaid PayAI balance for the existing recipient, a current published fee, and explicit operator authorization. No automatic purchases, top-ups, or paid traffic are generated.
 
-- One durable ledger covers all six endpoints with a $10 lifetime fee ceiling, a 100-credit reserve and a $0.005 maximum allowed observed settlement fee. Budget is not reset daily. Pricing can change; no estimate guarantees actual fees. An unknown balance, unexpected debit, unresolved settlement, or unavailable/stale pricing blocks merchant settlement. Never retry an uncertain payment.
+- One durable ledger covers all seven endpoints with a $10 lifetime fee ceiling, a 100-credit reserve and a $0.005 maximum allowed observed settlement fee. Budget is not reset daily. Pricing can change; no estimate guarantees actual fees. An unknown balance, unexpected debit, unresolved settlement, or unavailable/stale pricing blocks merchant settlement. Never retry an uncertain payment.
 - An hourly Worker check records daily fee history and logs low-credit, unavailable-account, and reconciliation alerts. The owner-only `/owner/credits` dashboard is disabled until a strong dashboard password is set as a Cloudflare secret, and exposes no account data on the public portal. Alerts are logged and visible on the private dashboard, not delivered automatically by email or SMS.
 - The operator must sign in at [PayAI Merchant](https://merchant.payai.network), verify the original receiving wallet and prepaid-only balance, and approve any credit purchase separately. Configure `PAYAI_API_KEY_ID`, `PAYAI_API_KEY_SECRET` and `MERCHANT_DASHBOARD_PASSWORD` using Cloudflare Worker secrets, never source code or chat. With the switch still off, inspect the private dashboard and confirm the balance, rate, and approval code. Only after explicit owner approval, configure the `MERCHANT_OWNER_APPROVAL` secret using the displayed code and enable merchant mode. Keep automatic top-ups disabled and the dedicated account funded within the $10 ceiling. If the account endpoint cannot verify ownership/balance, leave the switch off; no workaround is intended.
 - If settlement is ambiguous, pause, reconcile the payment reference, payer wallet and merchant credit ledger using the authoritative sources. The operator must confirm the recorded outcome before any reconciliation action; never re-submit or release a hold on a mere timeout. Disable merchant mode to return to the free route only after checking outstanding operations.
